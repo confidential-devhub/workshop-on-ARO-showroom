@@ -1,6 +1,7 @@
 * xref:index.adoc[Introduction]
 
 * xref:trusted-cluster.adoc[Trusted cluster]
+** xref:trusted-config.adoc[Configuration]
 
 * xref:untrusted-cluster.adoc[Untrusted cluster]
 

@@ -1,6 +1,10 @@
 = Trusted cluster
 
-This chapter focuses on setting up and configuring the trusted cluster. In this setup, we will first act as the **operational security** persona that installs and configure Trustee, and then as the **application developer** that stores its own secrets in Trustee. For each configuration, we will explain the purpose and rationale behind it.
+This chapter focuses on showing how the trusted cluster is configured. In this setup, we will act as the **operational security** persona that installed and configured Trustee.
+
+Therefore please use the **Terminal - opsec** tab (first one) when executing the commands.
+
+We will show the main configurations and what their purpose are.
 
 == Set the working directory
 
@@ -14,30 +18,10 @@ export BASE_DIR=$(pwd)
 [#credentials]
 == Log in into the environment
 
-ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
 If you need to use the web UI (not necessary in this workshop):
 
 * Navigate to the {aro_console}[Openshift Console, window=blank]
 * Login as opsec:
 ** *Username:* {aro_kube_username}
 ** *Password:* {aro_kube_password}
-endif::[]
 
-ifeval::["{azure_resource_group}" == "insert_your_rg_here"]
-Make sure you log into the right service principal:
-
-[source,sh,role=execute]
-----
-AZ_CID=$(oc get secrets/azure-credentials -n kube-system -o json | jq -r .data.azure_client_id | base64 -d)
-
-AZ_CS=$(oc get secrets/azure-credentials -n kube-system -o json | jq -r .data.azure_client_secret | base64 -d)
-
-AZ_TID=$(oc get secrets/azure-credentials -n kube-system -o json | jq -r .data.azure_tenant_id | base64 -d)
-
-echo azure_client_id $AZ_CID
-echo azure_client_secret $AZ_CS
-echo azure_tenant_id $AZ_TID
-
-az login --service-principal -u $AZ_CID -p $AZ_CS --tenant $AZ_TID
-----
-endif::[]
