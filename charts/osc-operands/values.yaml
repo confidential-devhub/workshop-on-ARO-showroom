@@ -45,8 +45,12 @@ peerpods:
       # Optional Azure tags for the peer pod VMs, e.g. "owner=lab,env=demo".
       # Empty omits the TAGS key from peer-pods-cm entirely.
       TAGS: ""
-      # gzip+base64 encoded initdata.toml produced by the provisioning role
-      INITDATA: ""
+      # gzip+base64 encoded initdata.toml. Left unset by default: the
+      # workshop guide has the student set INITDATA in peer-pods-cm
+      # themselves, so a deployment must not pre-bake it. Uncomment and
+      # fill in to pre-bake it anyway (rendered only when confidential is
+      # enabled).
+      #INITDATA: ""
 
     azure:
       # Empty AZURE_IMAGE_ID lets the operator build the pod VM image.
