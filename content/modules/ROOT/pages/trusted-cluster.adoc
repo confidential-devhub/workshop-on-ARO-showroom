@@ -2,7 +2,7 @@
 
 This chapter focuses on showing how the trusted cluster is configured. In this setup, we will act as the **operational security** persona that installed and configured Trustee.
 
-Therefore please use the **Terminal - opsec** tab (first one) when executing the commands.
+Therefore please use the **Opsec** tab (first one) when executing the commands as operational security admin.
 
 We will show the main configurations and what their purpose are.
 
