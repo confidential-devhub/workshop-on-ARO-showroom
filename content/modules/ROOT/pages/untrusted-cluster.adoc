@@ -1,25 +1,21 @@
 = Untrusted cluster
 
-This chapter focuses on setting up and configuring the untrusted cluster. In this setup, we will act as the **untrusted cluster admin** persona that installs and configure OSC. For each configuration, we will explain the purpose and rationale behind it.
+This chapter focuses on show the untrusted cluster is configured. In this setup, we can act as two personas:
 
-ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-In order to use the admin user, click on the `[1:admin]` tmux window as illustrated in the xref:index.adoc#panels[picture].
-endif::[]
+* The **untrusted cluster admin**  that installed and configure OSC
+* The **developer** that wants to safely run an application in the untrusted cluster, without leaking secrets to the admin or the infrastructure
 
-== Set the working directory
+The admin of the untrusted cluster is by definition **not** trusted. Which means he/she could install a modified version of OSC, alter the container image, CVM and so on.
 
-Set the working directory for this workshop session. On the bastion VM this is your home directory; locally it can be any folder you choose.
+The developer is in this example providing the application and therefore the secrets, and is the target user of this workshop.
+He/she wants to safely run an application, without learning all the details of confidential computing.
 
-[source,sh,role=execute]
-----
-export BASE_DIR=$(pwd)
-----
+Therefore please when required, use the **Developer** tab (second one) or **Admin** tab (third one) when executing the commands as the corresponding persona.
 
 [#credentials]
 == Log in into the environment
 
-ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-Go into the terminal on the right and run the following command to log into Azure with the right service principal:
+Go into the **Admin** terminal and run the following command to log into Azure with the right service principal:
 
 [source,sh,role="execute",subs=attributes+]
 ----
@@ -36,29 +32,31 @@ If you need to use the web UI (not necessary in this workshop):
 * Login as admin:
 ** *Username:* {coco_admin_user}
 ** *Password:* {coco_admin_password}
+
+
 * Login as devel:
 ** *Username:* {coco_devel_user}
 ** *Password:* {coco_devel_password}
-endif::[]
 
-ifeval::["{azure_resource_group}" == "insert_your_rg_here"]
-Make sure you log into the right service principal:
+== Operators installed
+
+Because everything is already pre-configured, all we can check now in the trusted cluster are the installed operators:
+
+TODO: image of OSC
+
 
 [source,sh,role=execute]
 ----
-AZ_CID=$(oc get secrets/azure-credentials -n kube-system -o json | jq -r .data.azure_client_id | base64 -d)
-
-AZ_CS=$(oc get secrets/azure-credentials -n kube-system -o json | jq -r .data.azure_client_secret | base64 -d)
-
-AZ_TID=$(oc get secrets/azure-credentials -n kube-system -o json | jq -r .data.azure_tenant_id | base64 -d)
-
-echo azure_client_id $AZ_CID
-echo azure_client_secret $AZ_CS
-echo azure_tenant_id $AZ_TID
-
-az login --service-principal -u $AZ_CID -p $AZ_CS --tenant $AZ_TID
-
-AZURE_SUB_ID=$(oc get secrets/azure-credentials -n kube-system -o json | jq -r .data.azure_subscription_id | base64 -d)
-az account set --subscription "$AZURE_SUB_ID"
+oc get csv -n openshift-sandboxed-containers-operator
 ----
-endif::[]
+
+[source,texinfo,subs="attributes"]
+----
+[lab-user@bastion-cltc9 admin]$ oc get csv -n openshift-sandboxed-containers-operator
+NAME                                    DISPLAY                                       VERSION   RELEASE   REPLACES                                PHASE
+cert-manager-operator.v1.20.1           cert-manager Operator for Red Hat OpenShift   1.20.1              cert-manager-operator.v1.20.0           Succeeded
+sandboxed-containers-operator.v1.13.1   OpenShift sandboxed containers Operator       1.13.1              sandboxed-containers-operator.v1.13.0   Succeeded
+----
+
+As you can see, the main one is the Openshift Sandboxed Containers, which will be use to deploy confidential containers.
+

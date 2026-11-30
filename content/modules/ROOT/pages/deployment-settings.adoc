@@ -3,15 +3,12 @@
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform this step!
+NOTE: Remember to use the `Devel` (xref:index.adoc#panels[second tab]) user to perform this step!
 endif::[]
 
-Now that the everything is ready, we can finally run a CoCo workload.
 Let's first see what we can and must add into an **existing** pod yaml to make it run in a confidential environment.
 
-ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Because of CPU Quota limitations of this ARO subscription, and since each CoCo runs in a Confidential VM, you are just allowed to deploy max **two single CoCo pods** at time. Trying to deploy a third one will result in failure and container stuck in `ContainerCreating` state.
-endif::[]
+NOTE: Because of CPU Quota limitations of this Azure subscription, and since each CoCo runs in a Confidential VM, you are just allowed to deploy max **three single CoCo pods** at time. Trying to deploy an additional one will result in failure and container stuck in `ContainerCreating` state.
 
 In this section, we will show you how easy is to modify an existing pod into CoCo and how to additionally customize it.
 
@@ -30,20 +27,6 @@ spec:
 
 [#optional-options]
 == Optionals
-
-* Change the image to be used for the given pod manifest:
-+
-[source,yaml,role=execute]
-----
-apiVersion: v1
-kind: <Pod>
-metadata:
-  annotations:
-    io.katacontainers.config.hypervisor.image: /your/custom/image/path/here
-# ...
-----
-+
-This overrides `AZURE_IMAGE_ID` in peer-pods configmap, and it's simply a path to the Azure image gallery/definition/version containing the custom image. Note that the image has to be accessible by the Openshift cluster resource group, otherwise it won't be able to pull it.
 
 * Change the instance size to be used for the given pod manifest:
 +

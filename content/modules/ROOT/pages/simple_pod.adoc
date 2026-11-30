@@ -2,41 +2,49 @@
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
 
-ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform these steps!
-endif::[]
+NOTE: Remember to use the `Devel` (xref:index.adoc#panels[second tab]) user to perform these steps!
 
 In this example, we will show:
 
 * How easy is to modify an existing pod to make it run in CoCo
-* How the default initdata restrictions apply, by trying to exec into the pod.
-* How the image signature policy work, by running an unsigned pod.
+* That the pod is actually running in a CVM.
+* How the default CoCo restrictions apply, by trying to exec into the pod.
+* How this is not a secure example.
 
 We will not perform any secret retrieval from Trustee, keeping the modifications to the bare minimum.
 
 image::blackbox.png[link=self, window=blank]
 
-In the above image we can see how the traditional pod is transformed into CoCo: this is the “blackbox” deployment, a very trivial example where the dataset is part of the fraud-detection container image. The dataset is simply loaded into the model and data analysis is performed. Transforming it into a CoCo deployments results in no change in the image, with the benefit of adding an additional layer of protection (memory encryption).
+In the above image we can see how the traditional pod is transformed into CoCo: this is the “blackbox” deployment, a very trivial example where the dataset key attached to the fraud-detection container image. Transforming the standard application into a CoCo deployments results in no change in the image, with the benefit of adding an additional layer of protection (memory encryption).
 
-== The Confidential Workflow
+== The Workflow
 
-For now, all Trustee does is to check if the image is allowed to run and was actually signed with the specified key.
+This starting example does not provide full confidentiality. We will get there progressively.
 
-. The fraud-detection container starts. Default initdata is also inserted in the CVM.
-. CoCo internal components read the initdata, notice there is an `image_security_policy_uri` field in it and begins attestation to get the verification policy and verify that the image is allowed to run.
-.. Attestation starts by first having the confidential container to generate a report that shows it is a genuine CoCo running on a secure, trusted platform.
-.. The CoCo then sends this report to Trustee.
-.. Trustee checks that the report is correct. If so, it means that the initdata is correct and the CoCo internal components are untampered with.
-.. Therefore it proceeds sending the requested security policy back to the CoCo internal components, which check if the policy allows the image to be pulled and run.
-. The container then runs as usual, following the "default" mode.
+. The fraud-detection container starts.
+. An encrypted dataset is pulled from the Azure storage.
+. A key loaded into the application via a Secret is used to decrypt the dataset.
+. The container then runs as usual, loading the transactions and returning if they are frauds or not.
 
 == Run the application
 
-As specified before, this instance of fraud-detection will not trigger any secret retrieval, therefore it will execute using the default hardcoded settings, meaning the secrets are already inside the pod, and don't need to be stored in Trustee. This is a very basic approach.
-
 Let's now run the `sample-fraud-detection` application in the untrusted cluster.
 
-Create and apply the yaml file.
+Create the Secret with the decryption key first:
+
+[source,sh,role=execute]
+----
+### dataset decryption key - application requires it
+curl -L https://people.redhat.com/eesposit/fd-workshop-key.bin -o fd.bin
+FD_SECRET_NAME=fraud-dataset
+oc create secret generic $FD_SECRET_NAME \
+  --from-file dataset_key=fd.bin \
+  -n default
+# remove the key
+rm -rf fd.bin
+----
+
+Now create the application:
 
 [source,sh,role=execute]
 ----
@@ -51,6 +59,9 @@ spec:
   containers:
     - name: fraud-detection
       image: quay.io/confidential-devhub/signed/fraud-detection:latest
+      env:
+        - name: DECRYPTION_KEY_PATH
+          value: /sample/decryption/dataset_key
       securityContext:
         privileged: false
         allowPrivilegeEscalation: false
@@ -61,6 +72,13 @@ spec:
             - ALL
         seccompProfile:
           type: RuntimeDefault
+      volumeMounts:
+          - name: decryption-key
+            mountPath: "/sample/decryption"
+  volumes:
+    - name: decryption-key
+      secret:
+        secretName: fraud-dataset
 EOF
 
 echo ""
@@ -70,14 +88,14 @@ echo ""
 
 Note how the only difference in the podspec from a normal pod is `runtimeClassName: kata-remote`. That's how easy it is to convert a pod into CoCo!
 
-Let's run the pod.
+Let's run the pod:
 
 [source,sh,role=execute]
 ----
 oc apply -f sample-fd.yaml
 ----
 
-Wait that the pod is created.
+Wait that the pod is created:
 
 [source,sh,role=execute]
 ----
@@ -101,48 +119,36 @@ Example output:
 
 [source,texinfo,subs="attributes"]
 ----
-Name                                          VMSize
---------------------------------------------  ----------------
-aro-cluster-q5hqf-xs7zb-master-0              Standard_D8s_v3
-aro-cluster-q5hqf-xs7zb-master-1              Standard_D8s_v3
-aro-cluster-q5hqf-xs7zb-master-2              Standard_D8s_v3
-aro-cluster-q5hqf-xs7zb-worker-eastus1-6rlsl  Standard_D4s_v3
-aro-cluster-q5hqf-xs7zb-worker-eastus2-vt87j  Standard_D4s_v3
-aro-cluster-q5hqf-xs7zb-worker-eastus3-6dzt4  Standard_D4s_v3
-podvm-sample-fraud-detection-c0311387         Standard_DC2as_v5
-bastion-q5hqf                                 Standard_DS1_v2
+Name                                   VMSize
+-------------------------------------  -----------------
+ocp4-cltc9-ipi-zntfq-master-0          Standard_D16s_v5
+podvm-sample-fraud-detection-bb60fe87  Standard_DC2as_v5
+bastion-cltc9                          Standard_D4s_v3
 ----
 
 Look at the various VMs. You will see there are:
 
-* 3 masters VM (called _aro-cluster-{guid}-<random chars>-master-0/1/2_)
-* 3 workers VM (called _aro-cluster-{guid}-<random chars>-worker-<region>-<random chars>_)
+* 1 Single Node Openshift VM (called _ocp4-{guid}-<random chars>-master-0_)
 * 1 _bastion-{guid}_ VM, used internally by the workshop infrastructure. The console on the right is actually connected to this VM, and all commands are being performed from here.
-* 1 **podvm-sample-fraud-detection-<random chars>**. This is where the `sample-fraud-detection` pod is actually running! Note also how the instance tyoe under `Size` column at the right side is not the same as the other VMs. It is indeed `Standard_DC2as_v5`, as specified in the OSC xref:configure-osc.adoc#pp-cm[ConfigMap]. Looking at the https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/dcesv5-series[DCes Azure docs, window=blank] we can also confirm that this instance type is using confidential hardware.
+* 1 **podvm-sample-fraud-detection-<random chars>**. This is where the `sample-fraud-detection` pod is actually running! Note also how the instance type under `Size` column at the right side is not the same as the other VMs. It is `Standard_DC2as_v5`. Looking at the https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/dcasv5-series[DCas Azure docs, window=blank] we can also confirm that this instance type is using confidential hardware.
+
+TODO: image from azure docs
 
 [#pod-restrictions]
 == Check pod restrictions
-This `sample-fraud-detection` test pod runs under the previously configured OSC initdata policy, therefore if you followed the xref:configure-trustee.adoc#trustee-ip[workshop initdata], logs are enabled but it won't be possible to exec.
+This `sample-fraud-detection` test pod runs under the default CoCo access policy, therefore both logs and exec will not be allowed.
 
-Check that logs are enabled
+Check the pod logs:
 
 [source,sh,role=execute]
 ----
 oc logs pods/sample-fraud-detection -n default | head -n 15
 ----
 
-And notice how the workload log is printed.
+And as previously hinted, logs are disabled! We (just as any other user) cannot see what is happening inside the pod!
 
-[source,texinfo,subs="attributes"]
-----
-No DECRYPTION_KEY_PATH; using default dataset
-Using default dataset: default.csv
-Loading data from folder
-Loaded: /app/downloaded_datasets/default.csv
-[...]
-----
 
-Check that pod exec is disabled
+Check the pod exec:
 
 [source,sh,role=execute]
 ----
@@ -156,7 +162,68 @@ And notice how an error is returned:
 error: Internal error occurred: error executing command in container: cannot enter container 8c0001fb69f7b8e728a3ccc8ad51d362f284f17450765f895db91dce7fc00413, with err rpc error: code = PermissionDenied desc = "ExecProcessRequest is blocked by policy: ": unknown
 ----
 
-This is the expected behavior based on the default xref:configure-trustee.adoc#trustee-ip[INITDATA policy], where `ExecProcessRequest` is set to `false` and `ReadStreamRequest` is set to `true`.
+This is the expected behavior based on the default CoCo policy. Later, we will play with these values.
+
+== Why is this not secure
+
+While this example is valid and effectively uses a confidential VM, two questions are left unanswered:
+
+* How are we sure that the confidential VM is **actually** confidential? Do we need to rely on the cloud provider?
+
+The answer to this question lies in the *attestation* mechanism. Attesting means doing exactly this: prove that the CVM is actually encrypting memory, that the OS image is actually RHEL, that the components inside it are actually the OSC shipped ones, that the container image is actually the intended one, and so on.
+
+* How are we protecting the dataset decryption key?
+
+Currently this key is loaded as a Secret into the container. Which means the even if the Secret is not available to the admin via RBAC/vault, it is still loaded as plain text in the OCP worker node when it is attached to the container. Which means a malicious admin or whoever has access to the infrastructure can see it!
+
+=== Attack: pull the memory-loaded secret
+
+pass:[<span style="color: red;"><b>PERSONA:</b></span>] Admin
+
+NOTE: Remember to use the `ADmin` (xref:index.adoc#panels[third tab]) user to perform these steps!
+
+Let's prove the second point: we will simulate the admin user logging inside the worker node and dumping the Secret volume attached to the running `sample-fraud-detection` pod.
+
+First, let's get the pod id of our victim:
+
+[source,sh,role=execute]
+----
+VICTIM_UID=$(oc get pod sample-fraud-detection -n default -o jsonpath='{.metadata.uid}{"\n"}')
+echo $VICTIM_UID
+----
+
+The output will be something like this:
+
+[source,texinfo,subs="attributes"]
+----
+03c9c231-6f69-4879-ab98-a1514a937245
+----
+
+Now, knowing this, let's log into the worker node and dump the secret by inspecting `\var\lib\kubelet`:
+
+[source,sh,role=execute]
+----
+WORKER_NAME=$(oc get nodes -o name | head -n 1)
+oc debug -t $WORKER_NAME -n malicious -- \
+  chroot /host \
+  sh -c "echo '' &&\
+  findmnt /var/lib/kubelet/pods/$VICTIM_UID/volumes/kubernetes.io~secret/decryption-key && \
+  echo '' && \
+  cat /var/lib/kubelet/pods/$VICTIM_UID/volumes/kubernetes.io~secret/decryption-key/dataset_key \
+  " 2>/dev/null
+----
+
+This is the expected output. Notice how the secret is loaded in the cluster memory (`tmpfs`), proving our point that it is easily accessible even by a memory dump, but even without trying that we can see how a simple access to the worker node lets us read it in plaintext!
+
+[source,texinfo,subs="attributes"]
+----
+TARGET                                                     SOURCE FSTYPE OPTIONS
+/var/lib/kubelet/pods/03c9c231-6f69-4879-ab98-a1514a937245/volumes/kubernetes.io~secret/decryption-key
+                                                           tmpfs  tmpfs  rw,rela
+
+Ւv�i��8��Q@����9��mj��6 ~EC�
+L_
+----
 
 [#destroy]
 == Destroy the example pod
@@ -165,7 +232,21 @@ The pod created in this example section is no different from any other pod, ther
 [source,sh,role=execute]
 ----
 oc delete pods/sample-fraud-detection -n default --wait=false
+oc delete secrets/fraud-dataset -n default
 ----
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 == Try an unsigned image
 

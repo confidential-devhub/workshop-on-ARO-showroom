@@ -25,3 +25,26 @@ If you need to use the web UI (not necessary in this workshop):
 ** *Username:* {aro_kube_username}
 ** *Password:* {aro_kube_password}
 
+== Operators installed
+
+Because everything is already pre-configured, all we can check now in the trusted cluster are the installed operators:
+
+TODO: image of RHBOT
+
+
+[source,sh,role=execute]
+----
+oc get csv -n trustee-operator-system
+----
+
+[source,texinfo,subs="attributes"]
+----
+[lab-user@bastion-cltc9 opsec]$ oc get csv
+NAME                            DISPLAY                                       VERSION   RELEASE   REPLACES                        PHASE
+cert-manager-operator.v1.20.1   cert-manager Operator for Red Hat OpenShift   1.20.1              cert-manager-operator.v1.20.0   Succeeded
+trustee-operator.v1.2.1         Red Hat build of Trustee                      1.2.1               trustee-operator.v1.2.0         Succeeded
+----
+
+As you can see, the main one is the Red Hat build of Trustee, which will be use as remote attester.
+
+

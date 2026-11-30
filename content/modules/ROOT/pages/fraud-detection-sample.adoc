@@ -38,52 +38,7 @@ These two steps above are already prepared for you, no need to do anything at th
 This is the sequence of operations that happen inside the container:
 
 . The fraud-detection container starts. The model is already part of the container image.
-. The container tries to understand, via env variables, if the dataset that it has to download is encrypted or not.
-.. If the right env is set, it will expect to find a decryption key and blob storage URL mounted somewhere to download & decrypt the dataset.
-.. Otherwise it goes into "default" mode, using pre-existing data.
+. The container tries to download a dataset from a remote storage (Azure).
 . Once the transactions data is downloaded and loaded into memory, the model inspects one by one each transaction and prints the likelyhood of a fraud.
 
-This is an example podspec for the fraud-detection example workload:
-
-[source,sh,role=execute]
-----
-apiVersion: v1
-kind: Pod
-metadata:
-  name: fraud-detection
-  namespace: default
-spec:
-  initContainers:
-    - name: fetch-secret
-      image: quay.io/<INSERT_YOUR_IMAGE_HERE>:latest
-      command:
-      - /bin/sh
-      - -c
-      - |
-        curl -sf https://<INSERT_YOUR_URL_HERE>/dataset_key -o /app/downloaded_keys/dataset_key
-        echo "Downloaded decryption key"
-      volumeMounts:
-        - name: downloaded-keys-volume
-          mountPath: /app/downloaded_keys
-  containers:
-    - name: fraud-detection
-      image: quay.io/confidential-devhub/signed/fraud-detection:latest
-      env:
-        - name: DECRYPTION_KEY_PATH
-          value: /app/downloaded_keys/dataset_key
-      securityContext:
-        privileged: false
-        allowPrivilegeEscalation: false
-        runAsNonRoot: true
-        runAsUser: 1001
-        capabilities:
-          drop:
-            - ALL
-        seccompProfile:
-          type: RuntimeDefault
-  volumes:
-    - name: downloaded-keys-volume
-      emptyDir: {}
-----
-
-Such application does not depend on CoCo, and it's not written to specifically run with Trustee. The difference will be on how such decryption key and Azure storage URL are available to the application.
+TODO: image fraud-detection

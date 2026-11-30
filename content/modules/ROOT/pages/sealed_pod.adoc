@@ -2,57 +2,163 @@
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer and Operational security expert
 
-Using initcontainer is a valid method to fetch a key, but it requires an additional sidecar to be loaded and additional unnecessary knowledge for the application developer, just to fetch the key.
+So how do we prevent the secret from being accessible from the underlying cluster/infrastructure?
+Most importantly, **without modifying the application**?
 
-Fortunately, CoCo offers an alternative way to fetch secrets which is more abstract and simplifies the life of the developer: **sealed secrets**.
+CoCo offers an alternative way to fetch secrets, which requires the help of the Trustee operator: **sealed secrets**.
 
-In this example, we will replace the initcontainer with a sealed secret, so that the decryption key is automatically loaded at startup.
+In this example, we will replace the traditional secret with a sealed secret, so that the decryption key is still automatically mounted at startup, but not visible to anyone.
 
 image::sealed.png[link=self, window=blank]
 
-In the above image we can see a similar example as above, with the main difference being that there is no init container, and the key is instead mounted via a secret. While the traditional pod relies on the cluster secrets, which are available to anyone with admin access, CoCo uses sealed secrets, which gets automatically replaced with the actual secret by fetching the secret from Trustee at startup time. Such a process is automatically started by the Linux guest components inside the confidential container.
+In the above image we can compare the two approaches: while the traditional pod relies on the cluster secrets, which are available to anyone with admin access, CoCo uses sealed secrets, which gets automatically replaced with the actual secret by fetching the secret from Trustee at startup time. Such a process is automatically started by the Linux guest components inside the confidential container.
 
 [#sealed-secrets]
 == Sealed secrets
 
-A sealed secret is an Openshift Secret added into the untrusted cluster, where the CoCo application runs, that doesn't really contain any value but rather a "pointer" to the actual secret stored into Trustee, in the trusted cluster.
+A sealed secret is an Openshift Secret added into the untrusted cluster that doesn't really contain any value but rather a "pointer" to the actual secret stored into Trustee in the trusted cluster.
 
-Once the CoCo pod starts, this sealed is inspected by the internal CoCo components, and the corresponding attestation and secret retrieval is automatically initiated with Trustee. If attestation is successful, the content of this "pointer" secret will be replaced with the actual secret, and mounted just like any other secret into the container.
+Once the CoCo pod starts, this secret is inspected by the internal CoCo components, and the corresponding attestation and secret retrieval is automatically initiated with Trustee.
+If attestation is successful, it means our CoCo environment is pristine and has not been tampered with, so the content of this "pointer" secret will be replaced with the actual secret **inside the confidential container only**.
+
+TODO: sealed secret flow
 
 The advantage of this approach is that:
 
-* the secret is loaded at startup time. No need of a sidecar or any special logic, the CoCo internal components take care of connecting with Trustee and fetching the actual value of the secret.
-* the secret is no different from a traditional openshift secret. While it requires an additional step to be created in the application namespace, this secret is no different from a traditional one, and can be accessed as volume by the pod. Trustee also supports loading secrets from Vault, using the External secrets operator, as explained in this https://developers.redhat.com/articles/2025/07/28/integrate-red-hat-build-trustee-external-secrets-operator[blogpost]
+* the secret is loaded at startup time and the podspec doesn't change. No need of any special logic, the CoCo internal components take care of connecting with Trustee and fetching the actual value of the secret.
+* the secret is no different from a traditional openshift secret. While it requires an additional step to be created in the application namespace, this secret is no different from a traditional one, and can be accessed as volume by the pod. Trustee also supports loading secrets from Vault using the External secrets operator, as explained in this https://developers.redhat.com/articles/2025/07/28/integrate-red-hat-build-trustee-external-secrets-operator[blogpost]
 
 Sealed secrets are ideal to load credentials and sensitive data as traditional Secrets into the workload, without the need to add any sophisticated logic.
 
+=== A note on attestation
+
+At this point, we should have it clear what is attestation. But how do we actually check a system?
+
+The answer is measurements.
+
+In an attestation scenario, the client (CoCo) collects measurements from the running software, the Trusted Execution Environment (TEE) hardware and firmware and it submits a quote with the claims to the Attestation Server (Trustee). These measurements must match the trusted digests registered to the Trustee (commonly referred as reference values). This process ensures that the confidential VM (CVM) is running the expected software stack and has not been tampered with. By setting reference values, the user effectively defines the trusted digest (expected values) that Trustee expects from a valid client.
+
+We can configure reference values for the Reference Value Provider Service (RVPS) by specifying the trusted digests of your hardware platform.
+
+Red Hat currently ships an official CoCo podVM image (Confidential VM disk pre-installed and configured with CoCo components)  together with its measurements. Therefore the operational security persona simply needs to insert the values into the Trustee `rvps-configmap.yaml`. Such values ensure that CoCo is running that specific image, with a RH kernel and specific features like initdata policy enabled.
+
+We also developed a tool that is able to automatically pull the RH artifact (podVM image), verify that it's signed by RH, and extract the reference values: it's called https://github.com/confidential-devhub/veritas[veritas]. Works also for bare metal.
+
+Let's look at what we have in trustee:
+
+NOTE: Remember to use the `Opsec` (xref:index.adoc#panels[first tab]) user to perform these steps!
+
+[source,sh,role=execute]
+----
+oc extract configmap/trusteeconfig-rvps-reference-values -n trustee-operator-system --to=- | jq 'map_values(@base64d | fromjson)'
+----
+
+Expected output:
+
+[source,texinfo,subs="attributes"]
+----
+# reference_value
+{
+  "snp_pcr03": {
+    "name": "snp_pcr03",
+    "expiration": "2099-12-31T00:00:00Z",
+    "value": [
+      "3d458cfe55cc03ea1f443f1562beec8df51c75e14a9fcf9a7234a13f198e7969"
+    ]
+  },
+  "snp_pcr09": {
+    "name": "snp_pcr09",
+    "expiration": "2099-12-31T00:00:00Z",
+    "value": [
+      "d1cae3deb8d851ef5b84e12e062a01a8477accaf9f56b8f5fce3712277f8259b"
+    ]
+  },
+  "snp_pcr11": {
+    "name": "snp_pcr11",
+    "expiration": "2099-12-31T00:00:00Z",
+    "value": [
+      "e452cb69e06aeeaf1f739b2145580a384a470e11c1ee144bbbda26cbbeb2cfda"
+    ]
+  },
+  "snp_pcr12": {
+    "name": "snp_pcr12",
+    "expiration": "2099-12-31T00:00:00Z",
+    "value": [
+      "0c59201eb7c2dbd84a2870304a62373e66f6aec93d549f4b0708ae5a6f49eed3"
+    ]
+  }
+}
+----
+
+On the cloud, we use PCRs since the measurements are done by the TPM. Each measures something else - kernel, command line, etc.
+
 == The Confidential Workflow
 
-Also in this case, the application is told to fetch a key using the `DECRYPTION_KEY_PATH` env variable.
+Also in this case, the application is told to find the decryption key using the `DECRYPTION_KEY_PATH` env variable.
 
-. The fraud-detection container starts. Default initdata is also inserted in the CVM.
-. CoCo internal components read the initdata, notice there is an `image_security_policy_uri` field in it and begins attestation to get the verification policy and verify that the image is allowed to run.
+. The fraud-detection pod starts.
 . Before the container starts, all secrets are mounted.
-.. As we have a sealed secret, the CoCo internal components take care of performing attestation to fetch the actual secret value
-.. The current sealed secret content is just a "pointer" that stores the path of the actual secret inside Trustee
+.. As we have a sealed secret, the CoCo internal components take care of performing attestation to fetch the actual secret value.
+.. The current sealed secret content is just a "pointer" that stores the path of the actual secret inside Trustee.
 .. Once attestation is successful and the actual secret is received, it's mounted in the defined secret mount.
 . The container then starts. It detects `DECRYPTION_KEY_PATH` and expects to find the key in the sealed secret volume mount (under `/sealed/`).
-. Once the key is found, it proceeds downloading the encrypted dataset from Azure
-. The encrypted dataset is then decrypted using the downloaded key
+. Once the key is found, it proceeds downloading the encrypted dataset from Azure.
+. The encrypted dataset is then decrypted using the downloaded key.
 . The model then consumes the dataset and evaluates the transactions.
 
-== Add the application secrets into Trustee
+[#load-key-trustee]
+== Add the application secret into Trustee
 
-In case you didn't do it xref:curl_pod.adoc#load-key-trustee[before], download the decryption key and upload it into the Trustee.
+pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
+
+NOTE: Remember to use the `Opsec` (xref:index.adoc#panels[first tab]) user to perform these steps!
+
+Let's add the decryption key into the Trustee. Here we are in the **trusted** cluster.
+
+[source,sh,role=execute]
+----
+### dataset decryption key - application requires it
+curl -L https://people.redhat.com/eesposit/fd-workshop-key.bin -o fd.bin
+FD_SECRET_NAME=fraud-dataset
+oc create secret generic $FD_SECRET_NAME \
+  --from-file dataset_key=fd.bin \
+  -n trustee-operator-system
+rm -rf fd.bin
+----
+
+And then instruct Trustee to load that secret into its deployment, by updating its KbsConfig CRD and restarting the deployment.
+This just tells Trustee to load that secret into its own deployment.
+
+[source,sh,role=execute]
+----
+echo "Default Kbsconfig - kbsSecretResources:"
+oc get kbsconfig trusteeconfig-kbs-config -n trustee-operator-system -o json \
+  | jq '.spec.kbsSecretResources'
+
+echo ""
+
+oc patch kbsconfig trusteeconfig-kbs-config \
+  -n trustee-operator-system \
+  --type=json \
+  -p="[
+    {\"op\": \"add\", \"path\": \"/spec/kbsSecretResources/-\", \"value\": \"$FD_SECRET_NAME\"},
+  ]"
+
+echo ""
+
+echo "Updated Kbsconfig - kbsSecretResources:"
+oc get kbsconfig trusteeconfig-kbs-config -n trustee-operator-system -o json \
+  | jq '.spec.kbsSecretResources'
+
+oc rollout restart deployment/trustee-deployment -n trustee-operator-system
+----
 
 [#sealed-signing-key]
 == Generate the sealed-secret signing key
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
 
-ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[main window, upper tab]) user to perform this step!
-endif::[]
+NOTE: Remember to use the `Opsec` (xref:index.adoc#panels[first tab]) user to perform these steps!
 
 As we saw, a sealed secret stored in the untrusted cluster is just a "pointer" to the real secret in Trustee. Because this pointer lives in the untrusted cluster, an attacker with cluster access could replace it with a different pointer — for example, one that redirects the application to fetch a different Trustee secret, or a secret from a malicious KBS endpoint entirely.
 
@@ -60,16 +166,15 @@ To prevent this, sealed secrets are signed using https://datatracker.ietf.org/do
 
 We need a P-256 EC signing keypair (ES256 algorithm, JWK format): the private key stays on the bastion to sign sealed secrets, and the public key is uploaded to Trustee for verification.
 
-ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
 [source,sh,role=execute]
 ----
-mkdir -p $BASE_DIR/sealed-secrets
-cd $BASE_DIR/sealed-secrets
+mkdir -p sealed-secrets
+cd sealed-secrets
 
 JWS_KID=sealed-signing
 
 podman run --root /podvm --security-opt label=disable \
-  -v $BASE_DIR/sealed-secrets:/output:Z \
+  -v sealed-secrets:/output:Z \
   -i quay.io/openshift_sandboxed_containers/coco-tools:0.5.2-rc1 \
   secret keygen \
   --kid $JWS_KID \
@@ -93,58 +198,18 @@ oc rollout restart deployment/trustee-deployment -n trustee-operator-system
 
 cd -
 ----
-endif::[]
-
-ifeval::["{azure_resource_group}" == "insert_your_rg_here"]
-[source,sh,role=execute]
-----
-mkdir -p $BASE_DIR/sealed-secrets
-cd $BASE_DIR/sealed-secrets
-
-JWS_KID=sealed-signing
-
-podman run \
-  -v $BASE_DIR/sealed-secrets:/output:Z \
-  -i quay.io/openshift_sandboxed_containers/coco-tools:0.5.2-rc1 \
-  secret keygen \
-  --kid $JWS_KID \
-  --output-dir /output"
-
-SIGNING_SECRET_NAME=sealed-signing-key
-SIGNING_SECRET_FILE=jwk_public
-
-oc create secret generic $SIGNING_SECRET_NAME \
-    --from-file=$SIGNING_SECRET_FILE=./sealed-signing-public.json \
-    -n trustee-operator-system
-
-oc patch kbsconfig trusteeconfig-kbs-config \
-  -n trustee-operator-system \
-  --type=json \
-  -p="[
-    {\"op\": \"add\", \"path\": \"/spec/kbsSecretResources/-\", \"value\": \"$SIGNING_SECRET_NAME\"}
-  ]"
-
-oc rollout restart deployment/trustee-deployment -n trustee-operator-system
-
-cd -
-----
-endif::[]
-
 
 == Create the sealed secret
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
 
-ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform these steps!
-endif::[]
+NOTE: Remember to use the `Devel` (xref:index.adoc#panels[second tab]) user to perform these steps!
 
 In order to create a sealed secret, we need to create this special secret into the untrusted cluster, in the namespace where the application will run.
 
 Since we want to add a secret referencing the `fraud-dataset/dataset_key` Trustee secret created before, we will need to create the pointer first and then the actual secret.
 
 Create the "pointer":
-ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
 [source,sh,role=execute]
 ----
 SECRET_NAME=fraud-dataset
@@ -162,27 +227,6 @@ POINTER=$(podman run --root /podvm --security-opt label=disable \
 
 echo $POINTER
 ----
-endif::[]
-
-ifeval::["{azure_resource_group}" == "insert_your_rg_here"]
-[source,sh,role=execute]
-----
-SECRET_NAME=fraud-dataset
-KEY_NAME=dataset_key
-SIGNING_SECRET_NAME=sealed-signing-key
-SIGNING_SECRET_FILE=jwk_public
-
-POINTER=$(podman run \
-  -v $BASE_DIR/sealed-secrets/sealed-signing-private.json:/signing-key.json:Z \
-  -i quay.io/openshift_sandboxed_containers/coco-tools:0.5.2-rc1 \
-  secret seal \
-  --signing-kid kbs:///default/$SIGNING_SECRET_NAME/$SIGNING_SECRET_FILE \
-  --signing-jwk-path /signing-key.json \
-  vault --resource-uri kbs:///default/${SECRET_NAME}/${KEY_NAME} --provider kbs | grep -v "Warning")
-
-echo $POINTER
-----
-endif::[]
 
 We can add this "pointer" to the CoCo container in multiple ways, either as secret/configmap, or as env variable. Since the application runs in the `default` namespace of the **untrusted** cluster, let's add the secret there.
 
