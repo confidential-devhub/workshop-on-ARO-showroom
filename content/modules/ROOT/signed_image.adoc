@@ -1,0 +1,252 @@
+= Image signature verification
+
+pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer and Operational security expert
+
+One other key feature we want to show in this lab is image signature verification.
+
+Aside from checking the CVM content, we should also ensure that the application itself has not been tampered with.
+
+Therefore there is a specific feature of CoCo called container image signature verification that does exactly that.
+
+[#trustee-cisvp]
+== Container image signature verification policy
+
+pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
+
+NOTE: Remember to use the `Opsec` (xref:index.adoc#panels[first tab]) user to perform these steps!
+
+This is a Secret that sets whether to enforce the container image signature verification feature or not.
+
+If enabled, all containers images not signed by the trusted certificate provided in the container image verification secret will not be run.
+
+In order to use it, there are three components to set up:
+
+* One or more secret containing the public key used to verify the container image signature. Those have to be loaded in Trustee.
+* This Secret containing the container image signature policy to be used. This policy specifies which registry maps with which key added in the previous point. This has to be loaded in Trustee.
+* The xref:configure-trustee.adoc#trustee-initdata[initdata] config in the CoCo pod will point to this image signature policy (done in the next section)
+
+The flow is the following: when attestation begins, the CoCo CVM components that will run the CoCo pod ask the Trustee "can you give me this image signature verification policy?". The Trustee operator performs attestation (ensuring therefore that this request is valid), and if successful sends the policy back. The CVM components will then analyze the policy, check whether the running image is expected to be signed or not, and if so ask the Trustee for the public key to prove that the image has been signed by an entity we trust. In this way, we are sure that only trusted and authenticated container images are deployed in your environment.
+
+TODO: image signature policy
+
+In this workshop, the opsec persona has a policy that:
+
+* Ensures that the images under `quay.io/confidential-devhub/signed` (regardless of the image or tag) are signed, otherwise they will not be run.
+* Ensures that any image coming from Red Hat `registry.access.redhat.com` or `registry.redhat.io` (regardless of the image or tag) is signed, otherwise it will not be run.
+* As a global policy, deny non-signed images from any other registry. This means only the signed images described above can be run. Such policy can be also more restrictive, for example allowing a specific container under the `confidential-devhub` org (by using `quay.io/confidential-devhub`), or more relaxed to accept any unsigned image and only check specific registries signature (change `reject` to `insecureAcceptAnything`). In a production environment, it is highly encouraged to have a restrictive policy.
+
+Let's inspect the policy that was already created for us:
+
+[source,sh,role=execute]
+----
+oc extract secrets/trustee-image-policy -n trustee-operator-system --to=-
+----
+
+[source,texinfo,subs="attributes"]
+----
+# policy
+{
+  "default": [
+      {
+      "type": "reject"
+      }
+  ],
+  "transports": {
+      "docker": {
+          "quay.io/confidential-devhub/signed":
+          [
+              {
+                  "type": "sigstoreSigned",
+                  "keyPath": "kbs:///default/conf-devhub-signature/pub-key"
+              }
+          ],
+          "registry.access.redhat.com":
+          [
+              {
+                  "type": "sigstoreSigned",
+                  "keyPath": "kbs:///default/redhat-signature/pub-key"
+              }
+          ],
+          "registry.redhat.io":
+          [
+              {
+                  "type": "sigstoreSigned",
+                  "keyPath": "kbs:///default/redhat-signature/pub-key"
+              }
+          ]
+      }
+  }
+}
+----
+
+Notice how it defaults to `reject`: if the image is not coming from the registry below, the CVM will refuse it.
+
+If the image is coming from `quay.io/confidential-devhub/signed` (regardless of the tag), ensure that it is signed by comparing it with the public key stored at `kbs:///default/conf-devhub-signature/pub-key"`.
+This means the CVM guest component will need to ask Trustee again for a key stored called `pub-key` stored in the OCP Secret `conf-devhub-signature`.
+
+In fact, if we check the Trustee again, we will see that there is a secret called `conf-devhub-signature` with a key called `pub-key`:
+
+[source,sh,role=execute]
+----
+oc extract secrets/conf-devhub-signature -n trustee-operator-system --to=-
+----
+
+[source,texinfo,subs="attributes"]
+----
+# pub-key
+-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAETu9VYQKSSp5u58gJGCdgFWcF73PX
+Q/k24PGr91SNwY8/70pkIfn7hRHup13WXEmEUaKHcpn83uNobzMfvHlu2Q==
+-----END PUBLIC KEY-----
+----
+
+Same applies for the other secret `redhat-signature` to verify the Red Hat registries `registry.access.redhat.com` and `registry.redhat.io`.
+
+If you want to sign your own container, refer to the https://developers.redhat.com/products/trusted-artifact-signer/overview[Red Hat Trusted Artifact Signer, window=blank] or other tools to sign container images. A simple guide on how to use upstream `cosign` is xref:sign-pod.adoc[here].
+
+For more information on security policy, see https://github.com/containers/image/blob/main/docs/containers-policy.json.5.md[containers-policy.json.5, window=blank] and in particular https://github.com/containers/image/blob/main/docs/containers-policy.json.5.md#a-reasonably-locked-down-system[this example,  window=blank].
+
+== Extend initdata to have image signature verification
+
+In order to enable image signature verification, we need to extend the initdata with a simple additional line:
+
+[source,texinfo,subs="attributes"]
+----
+[image]
+image_security_policy_uri = 'kbs:///default/trustee-image-policy/policy'
+----
+
+Let's extend it:
+
+[source,sh,role=execute]
+----
+sed -i "/^\"cdh\.toml\"/,/^'''$/ s|^'''$|[image]\nimage_security_policy_uri = 'kbs:///default/trustee-image-policy/policy'\n'''|" ~/opsec/initdata.toml
+
+echo ""
+cat ~/opsec/initdata.toml
+echo ""
+----
+
+This tells the CoCo guest components to ask for the signature policy stored under `trustee-image-policy` secret with data `policy`.
+
+== Try an unsigned image
+
+So what happens when an image from `quay.io/confidential-devhub/signed` is not signed?
+
+In this example, we will show how a pod fails when it doesn't meet the signature verification requirements defined in Trustee.
+
+=== Unsigned image from confidential-devhub
+
+pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
+
+NOTE: Remember to use the `Devel` (xref:index.adoc#panels[second tab]) user to perform these steps!
+
+Let's find out! Let's run the following:
+
+[source,sh,role=execute]
+----
+# simulate Opsec -> developer handover of initdata
+CUSTOM_INITDATA_B64=$(cat ~/opsec/initdata.toml | gzip | base64 -w0)
+----
+
+[source,sh,role=execute]
+----
+cat > unsigned-confidential-devhub.yaml << EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: unsigned-confidential-devhub
+  namespace: default
+  annotations:
+    io.katacontainers.config.hypervisor.cc_init_data: "$CUSTOM_INITDATA_B64"
+spec:
+  runtimeClassName: kata-remote
+  containers:
+    - name: unsigned-confidential-devhub
+      image: quay.io/confidential-devhub/signed/unsigned-image:latest
+      securityContext:
+        privileged: false
+        allowPrivilegeEscalation: false
+        runAsNonRoot: true
+        runAsUser: 1001
+        capabilities:
+          drop:
+            - ALL
+        seccompProfile:
+          type: RuntimeDefault
+EOF
+
+echo ""
+cat unsigned-confidential-devhub.yaml
+echo ""
+----
+
+The podspec is very similar to `sample-fraud-detection`, but the image changes: it's `quay.io/confidential-devhub/signed/unsigned-image:latest`. This image is not signed.
+
+Let's run it and see what happens:
+
+[source,sh,role=execute]
+----
+oc apply -f unsigned-confidential-devhub.yaml
+----
+
+While we wait that it boots, let's look at the events in the pod:
+
+[source,sh,role=execute]
+----
+watch oc get events --field-selector involvedObject.name=unsigned-confidential-devhub -n default
+----
+
+And here we see that after some successful events (meaning the CVM booted fine and the CoCo component managed to connect with the OCP worker node and also Trustee), we see that the image pull failed:
+
+[source,texinfo,subs="attributes"]
+----
+1m         Warning   Failed           pod/unsigned-confidential-devhub   Error: CreateContain
+er failed: rpc status: Status { code: INTERNAL, message: "[CDH] [ERROR]: Image Pull error: Fai
+led to pull image quay.io/confidential-devhub/signed/unsigned-image:latest from all
+mirror/mapping locations or original location: image: quay.io/confidential-devhub/signed/unsigned-image:latest,
+error: Image policy rejected: Denied by policy: rejected by `sigstoreSigned` rule",
+details: [], special_fields: SpecialFields { unknown_fields: UnknownFields { fields: None },
+cached_size: CachedSize { size: 0 } } }...
+----
+
+And the explanation is very clear: `error: Image policy rejected: Denied by policy: rejected by sigstoreSigned rule"`, meaning the signature policy detected the image is coming from `quay.io/confidential-devhub/signed`, but since it is not signed, it does not allow it to run.
+
+=== Destroy the pod
+
+Of course to clean up resources, make sure to delete the pod you just created.
+
+[source,sh,role=execute]
+----
+oc delete pods/unsigned-confidential-devhub -n default --wait=false
+----
+
+In general, feel free to try any unsigned image, or signed with a different key from the one specified in the signature verification policy. No such image will be allowed to run.
+
+=== Inspect Trustee
+
+pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
+
+NOTE: Remember to use the `Opsec` (xref:index.adoc#panels[first tab]) user to perform these steps!
+
+We can inspect Trustee and see in the logs how the CoCo pod fetched the image policy and the public key assigned to `quay.io/confidential-devhub/signed`, but because the internal signature check did not pass, the pod didn't ask for any secret.
+
+[source,sh,role=execute]
+----
+POD_NAME=$(oc get pods -l app=kbs -o jsonpath='{.items[0].metadata.name}' -n trustee-operator-system)
+
+oc logs -n trustee-operator-system $POD_NAME
+----
+
+This is the expected output:
+
+[source,texinfo,subs="attributes"]
+----
+...
+[2025-11-28T20:09:46Z INFO attestation_service] AzTdxVtpm Verifier/endorsement check passed.
+[2025-11-28T20:09:46Z INFO actix_web::middleware::logger] 10.128.2.73 "POST /kbs/v0/attest HTTP/1.1" 200 7733 "-" "attestation-agent-kbs-client/0.1.0" 0.892395
+[2025-11-28T20:09:46Z INFO actix_web::middleware::logger] 10.129.2.40 "GET /kbs/v0/resource/default/trustee-image-policy/policy HTTP/1.1" 200 850 "-" "attestation-agent-kbs-client/0.1.0" 0.001137
+[2025-11-28T20:09:47Z INFO actix_web::middleware::logger] 10.129.2.40 "GET /kbs/v0/resource/default/conf-devhub-signature/pub-key HTTP/1.1" 200 629 "-" "attestation-agent-kbs-client/0.1.0" 0.001067
+----
+
+As you can see, Trustee does provide the image policy and the public key, and then the (now verified) CoCo guest components reject the image because it doesn't match the policy.
