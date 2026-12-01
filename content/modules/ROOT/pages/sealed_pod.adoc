@@ -1,11 +1,17 @@
-= Attestation: sealed secrets
+= Sealed secrets
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer and Operational security expert
 
-So how do we prevent the secret from being accessible from the underlying cluster/infrastructure?
-Most importantly, **without modifying the application**?
+So far, all the examples with initdata did not include any secret resource to be fetched, and therefore were not really meaningful nor secure.
+A malicious attacker could simply remove/change initdata to point to a malicious Trustee instance, or simply remove security features like image signature verification.
+In this way, the CoCo pod would never connect with Trustee and therefore attestation would never fail, without warning anyone.
 
-CoCo offers an alternative way to fetch secrets, which requires the help of the Trustee operator: **sealed secrets**.
+That's why usually we also connect the concept of secret retrieval together with attestation: a secret key/credential needed by the application to work is provided to the CoCo pod **only if** attestation passes, since it is provided directly via Trustee.
+In this way, if the attacker changes something then the secret will not be provided and therefore the application will be useless.
+
+Let's extend the fraud-detection example shown in the xref:simple_pod.adoc[default CoCo settings example] and extend it to prevent anyone from accessing the dataset key and connect attestation, all without modifying the application!
+
+CoCo offers an alternative way to load OCP Secrets, which requires the help of the Trustee operator: **sealed secrets**.
 
 In this example, we will replace the traditional secret with a sealed secret, so that the decryption key is still automatically mounted at startup, but not visible to anyone.
 
@@ -180,12 +186,20 @@ That's it! Now the application can load it as a normal Secret volume:
 
 [source,sh,role=execute]
 ----
+# simulate Opsec -> developer handover of initdata
+CUSTOM_INITDATA_B64=$(cat ~/opsec/initdata.toml | gzip | base64 -w0)
+----
+
+[source,sh,role=execute]
+----
 cat > sealed-fd.yaml << EOF
 apiVersion: v1
 kind: Pod
 metadata:
   name: sealed-fraud-detection
   namespace: default
+  annotations:
+    io.katacontainers.config.hypervisor.cc_init_data: "$CUSTOM_INITDATA_B64"
 spec:
   runtimeClassName: kata-remote
   containers:
@@ -255,14 +269,14 @@ Because this pod also uses the default initdata, it will only be possible to ins
 
 == Verify the pod performed attestation
 
-The only way to check that the pod is running as intended is to watch its logs. This time, the application should have found the key and downloaded the default Azure storage blob with the encrypted file.
+The only way to check that the pod is running as intended is to watch its logs, which are now enabled via initdata.
+
+The application should have found the key and downloaded the default Azure storage blob with the encrypted file.
 
 [source,sh,role=execute]
 ----
 oc logs pods/sealed-fraud-detection -n default | head -n 15
 ----
-
-Notice how the log is exactly the same as in the xref:curl_pod.adoc[key retrieval pod], but this time we didn't need the initcontainer:
 
 [source,texinfo,subs="attributes"]
 ----
@@ -295,9 +309,7 @@ oc delete pods/sealed-fraud-detection -n default --wait=false
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
 
-ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[main window, upper tab]) user to perform these steps!
-endif::[]
+NOTE: Remember to use the `Opsec` (xref:index.adoc#panels[first tab]) user to perform these steps!
 
 
 Trustee logs will also show the same story as the workload:
@@ -324,4 +336,51 @@ oc logs -n trustee-operator-system "$POD_NAME"
 ...
 ----
 
+=== Attack: pull the memory-loaded secret
 
+pass:[<span style="color: red;"><b>PERSONA:</b></span>] Admin
+
+NOTE: Remember to use the `Admin` (xref:index.adoc#panels[third tab]) user to perform these steps!
+
+Let's try again to fetch the secret: we will simulate the admin user logging inside the worker node and dumping the Secret volume attached to the running `sealed-fraud-detection` pod.
+
+First, let's get the pod id of our victim:
+
+[source,sh,role=execute]
+----
+VICTIM_UID=$(oc get pod sealed-fraud-detection -n default -o jsonpath='{.metadata.uid}{"\n"}')
+echo $VICTIM_UID
+----
+
+The output will be something like this:
+
+[source,texinfo,subs="attributes"]
+----
+03c9c231-6f69-4879-ab98-a1514a937245
+----
+
+Now, knowing this, let's log into the worker node and dump the secret by inspecting `\var\lib\kubelet`:
+
+[source,sh,role=execute]
+----
+WORKER_NAME=$(oc get nodes -o name | head -n 1)
+oc debug -t $WORKER_NAME -n malicious -- \
+  chroot /host \
+  sh -c "echo '' &&\
+  findmnt /var/lib/kubelet/pods/$VICTIM_UID/volumes/kubernetes.io~secret/decryption-key && \
+  echo '' && \
+  cat /var/lib/kubelet/pods/$VICTIM_UID/volumes/kubernetes.io~secret/decryption-key/dataset_key \
+  " 2>/dev/null
+----
+
+This is the expected output. Notice how the secret is loaded in the cluster memory (`tmpfs`), proving our point that it is easily accessible even by a memory dump, but even without trying that we can see how a simple access to the worker node lets us read it in plaintext!
+
+[source,texinfo,subs="attributes"]
+----
+TARGET                                                     SOURCE FSTYPE OPTIONS
+/var/lib/kubelet/pods/03c9c231-6f69-4879-ab98-a1514a937245/volumes/kubernetes.io~secret/decryption-key
+                                                           tmpfs  tmpfs  rw,rela
+
+Ւv�i��8��Q@����9��mj��6 ~EC�
+L_
+----

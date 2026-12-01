@@ -1,4 +1,4 @@
-= Custom initdata
+= Initdata and attestation
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer & Operational security expert
 
@@ -257,18 +257,19 @@ In order to do so, all we need to do is to add the new PCR8 to the reference val
 ----
 oc get configmap trusteeconfig-rvps-reference-values \
   -n trustee-operator-system -o json \
-| jq --arg p1 "$PCR8_HASH" '
+  | jq --arg p1 "$PCR8_HASH" --arg exp "2030-01-01T00:00:00Z" '
   .data.reference_value |= (
     fromjson
-    | with_entries(
-        if (.key | test("^(snp|tdx)_pcr08$"))
-        then .value |= (
-          @base64d | fromjson
-          | .value += [$p1]
+    | reduce ("snp_pcr08") as $k (.;
+        .[$k] = (
+          if has($k) then
+            .[$k] | @base64d | fromjson
+            | .value = (((.value // []) + [$p1]) | unique)
+          else
+            { name: $k, expiration: $exp, value: [$p1] }
+          end
           | tojson | @base64
         )
-        else .
-        end
       )
     | tojson
   )
@@ -284,14 +285,7 @@ oc get configmap trusteeconfig-rvps-reference-values \
 | jq 'map_values(@base64d | fromjson)'
 ----
 
-The PCR8 should be added to the `snp_pcr08` list.
-
-And finally let's apply the changes.
-
-[source,sh,role=execute]
-----
-oc rollout restart deployment/trustee-deployment -n trustee-operator-system
-----
+The PCR8 should be added as `snp_pcr08`.
 
 == Run the application
 

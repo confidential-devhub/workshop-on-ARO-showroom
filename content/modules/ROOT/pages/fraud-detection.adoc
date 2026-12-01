@@ -1,6 +1,6 @@
 = Fraud-detection with encrypted data
 
-This example focuses on the same use case as before, fraud-detection, but doesn't run the traditional image used so far. Instead, it runs the workload as Jupyter notebook or Openshift AI workbench.
+This example focuses on the same use case as before, fraud-detection, but doesn't run the traditional image used so far. Instead, it runs the workload as Jupyter notebook.
 
 == The Confidential Workflow
 
@@ -9,8 +9,7 @@ The difference here is mainly that the jupyter notebook has two sealed secrets a
 . The fraud-detection container starts.
 . Two of the attached volumes in this pod are sealed secret (azure credentials and decryption key).
 . CoCo internal components find the sealed secrets, and begin attestation to get their content.
-.. Attestation starts by first having the confidential container to generate a report that shows it is a genuine CoCo running on a secure, trusted platform.
-.. The CoCo then sends this report to Trustee. Only after Trustee verifies that this report is genuine and correct, it can confirm that the container is secure by releasing the requested secret.
+.. The CoCo then sends the attestation report to Trustee. Only after Trustee verifies that this report is genuine and correct, it can confirm that the container is secure by releasing the requested secret.
 .. The secret is then inserted in the corresponding sealed secret, which acts as normal volume mount.
 . The container downloads the public model.
 . Then, it tries to pull the encrypted dataset. The Azure credentials are not available in the container; they are held remotely by Trustee.
@@ -20,6 +19,8 @@ The difference here is mainly that the jupyter notebook has two sealed secrets a
 .. In addition, in the jupyter notebook it is also possible to try lazy attestation to fetch the key manually.
 . The container uses the received key to decrypt the credit card datasets in memory.
 . The (now-decrypted) private data is fed into the public model for processing, all within the protected container.
+
+TODO: flow image
 
 == CoCo-specific implementation steps
 

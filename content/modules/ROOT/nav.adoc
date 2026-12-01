@@ -8,9 +8,8 @@
 ** xref:fraud-detection-sample.adoc[About the workload]
 ** xref:simple_pod.adoc[CoCo with default settings]
 ** xref:custom_initdata_simple.adoc[Initdata and attestation]
-** xref:sealed_pod.adoc[Attestation: sealed secrets]
-** xref:custom_initdata.adoc[Customize initdata]
-** xref:restrict-trustee.adoc[Restrict resource access in Trustee]
+** xref:signed_image.adoc[Image signature verification]
+** xref:sealed_pod.adoc[Sealed secrets]
 ** xref:fraud-detection.adoc[Fraud-detection in a notebook]
 *** xref:fd-jupyter.adoc[Deploy via Jupyter notebook]
 *** xref:fd-run.adoc[Run the notebook]
@@ -18,6 +17,8 @@
 
 ** xref:curl_pod.adoc[Attestation: initContainer]
 ** xref:cococtl.adoc[Deploy with cococtl]
+** xref:restrict-trustee.adoc[Restrict resource access in Trustee]
+
 
 * xref:index-theory.adoc[Theory]
 ** xref:osc.adoc[Confidential containers: Openshift sandboxed containers operator]
