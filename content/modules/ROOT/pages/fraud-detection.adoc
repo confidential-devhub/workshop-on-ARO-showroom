@@ -39,15 +39,11 @@ There are three main changes added to the podspec:
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
 
-ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[main window, upper tab]) user to perform these steps!
-endif::[]
+NOTE: Remember to use the `Opsec` (xref:index.adoc#panels[first tab]) user to perform these steps!
 
-Let's add the application secrets (decryption key and azure credentials) into the Trustee. Here we are in the **trusted** cluster.
+Let's add the application secrets (decryption key and azure credentials) into the Trustee. The decryption key was already added in the Trustee cluster.
 
-In case you didn't do it xref:curl_pod.adoc#load-key-trustee[before], download the decryption key and upload it into the Trustee.
-
-Now let's also add the Azure storage secret.
+Let's also add the Azure storage secret.
 
 [source,sh,role=execute]
 ----
@@ -91,15 +87,12 @@ You should see a `fraud-azure-sas` and `fraud-dataset` secret in the KbsConfig.
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
 
-ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform these steps!
-endif::[]
+NOTE: Remember to use the `Devel` (xref:index.adoc#panels[second tab]) user to perform these steps!
 
 Before creating sealed secrets, ensure the signing key has been xref:sealed_pod.adoc#sealed-signing-key[generated and uploaded to Trustee].
 
-Let's now create the sealed secret that contains the pointer to the actual secret in trustee. Here we move to the **untrusted** cluster.
+Let's now create the sealed secret that contains the pointer to the actual secret in trustee.
 
-ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
 [source,sh,role=execute]
 ----
 SIGNING_SECRET_NAME=sealed-signing-key
@@ -128,38 +121,6 @@ oc create namespace fraud-detection 2> /dev/null # skip if already present
 oc create secret generic sealed-azure-sas --from-literal=azure-sas=$AZ_SECRET -n fraud-detection
 oc create secret generic sealed-dataset-key --from-literal=key=$KEY_SECRET -n fraud-detection
 ----
-endif::[]
-
-ifeval::["{azure_resource_group}" == "insert_your_rg_here"]
-[source,sh,role=execute]
-----
-SIGNING_SECRET_NAME=sealed-signing-key
-SIGNING_SECRET_FILE=jwk_public
-
-AZURE_SAS_SECRET_NAME=fraud-azure-sas
-AZ_SECRET=$(podman run \
-  -v $BASE_DIR/sealed-secrets/sealed-signing-private.json:/signing-key.json:Z \
-  -i quay.io/openshift_sandboxed_containers/coco-tools:0.5.2-rc1 \
-  secret seal \
-  --signing-kid kbs:///default/$SIGNING_SECRET_NAME/$SIGNING_SECRET_FILE \
-  --signing-jwk-path /signing-key.json \
-  vault --resource-uri kbs:///default/${AZURE_SAS_SECRET_NAME}/azure-sas --provider kbs | grep -v "Warning")
-
-FD_SECRET_NAME=fraud-dataset
-KEY_SECRET=$(podman run \
-  -v $BASE_DIR/sealed-secrets/sealed-signing-private.json:/signing-key.json:Z \
-  -i quay.io/openshift_sandboxed_containers/coco-tools:0.5.2-rc1 \
-  secret seal \
-  --signing-kid kbs:///default/$SIGNING_SECRET_NAME/$SIGNING_SECRET_FILE \
-  --signing-jwk-path /signing-key.json \
-  vault --resource-uri kbs:///default/${FD_SECRET_NAME}/dataset_key --provider kbs | grep -v "Warning")
-
-# namespace here is fraud-detection!
-oc create namespace fraud-detection 2> /dev/null # skip if already present
-oc create secret generic sealed-azure-sas --from-literal=azure-sas=$AZ_SECRET -n fraud-detection
-oc create secret generic sealed-dataset-key --from-literal=key=$KEY_SECRET -n fraud-detection
-----
-endif::[]
 
 == Deploy the notebook
 
@@ -169,10 +130,3 @@ This notebook specifically uses python sdk to download the encrypted data from A
 
 * Closely align with regular interactive AI workflows which uses python SDKs to download data from s3, azure, minio etc.
 * Provides an example of programmatic storage access for AI workloads when using the peer-pods approach.
-
-Before running this notebook, ensure that `ROOT_VOLUME_SIZE` in the xref:configure-osc.adoc#pp-cm[peer-pods configmap] is set at least to `20` GB, as the steps in the guide will install a lot of python packages. If you modify that value, remember as always to to xref:configure-osc.adoc#pp-restart[restart the OSC deployment]!
-
-There are two ways to deploy the notebook:
-
-* Via a xref:fd-oai.adoc[Openshift AI (OAI) workbench]: everything is handled by Openshift AI. A `Notebook` object is created, and OAI takes care of deploying it and exposing it for the user. In such way, we integrate CoCo with Openshift AI traditional workbenches, that take care of most of the work.
-* Via a xref:fd-jupyter.adoc[plain Jupyter notebook]: a simple custom pod, with networking handled by a custom service and route. This is the simplest and fastest way to deploy.

@@ -13,11 +13,11 @@
 ** xref:fraud-detection.adoc[Fraud-detection in a notebook]
 *** xref:fd-jupyter.adoc[Deploy via Jupyter notebook]
 *** xref:fd-run.adoc[Run the notebook]
-** xref:troubleshooting.adoc[Troubleshooting]
 
-** xref:curl_pod.adoc[Attestation: initContainer]
-** xref:cococtl.adoc[Deploy with cococtl]
-** xref:restrict-trustee.adoc[Restrict resource access in Trustee]
+** Additional examples
+*** xref:curl_pod.adoc[Attestation: initContainer]
+*** xref:cococtl.adoc[Deploy with cococtl]
+*** xref:restrict-trustee.adoc[Restrict resource access in Trustee]
 
 
 * xref:index-theory.adoc[Theory]
