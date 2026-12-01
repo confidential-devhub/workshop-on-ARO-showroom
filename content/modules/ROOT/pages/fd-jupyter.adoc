@@ -4,14 +4,26 @@ pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
 
 NOTE: Remember to use the `Devel` (xref:index.adoc#panels[second tab]) user to perform these steps!
 
-If you open the https://raw.githubusercontent.com/confidential-devhub/workshop-on-ARO-showroom/refs/heads/main/helpers/fraud-encrypted-datasets/notebook.yaml[yaml code, window=blank] for the plain jupyter notebook, you will notice once again the only difference with a normal deployment is `runtimeClassName: kata-remote`.
+If you open the https://raw.githubusercontent.com/confidential-devhub/workshop-on-ARO-showroom/refs/heads/azure/helpers/fraud-encrypted-datasets/notebook.yaml[yaml code, window=blank] for the plain jupyter notebook, you will notice once again the only difference with a normal deployment is `runtimeClassName: kata-remote` and the initdata.
 
 [source,sh,role=execute]
 ----
-oc apply -f https://raw.githubusercontent.com/confidential-devhub/workshop-on-ARO-showroom/refs/heads/main/helpers/fraud-encrypted-datasets/notebook.yaml
+# simulate Opsec -> developer handover of initdata
+CUSTOM_INITDATA_B64=$(cat ~/opsec/initdata.toml | gzip | base64 -w0)
+----
+
+The yaml carries the `io.katacontainers.config.hypervisor.cc_init_data` annotation with a `$CUSTOM_INITDATA_B64` placeholder, so let's download it, substitute our initdata and apply it:
+
+[source,sh,role=execute]
+----
+curl -fsSL -o notebook.yaml \
+  https://raw.githubusercontent.com/confidential-devhub/workshop-on-ARO-showroom/refs/heads/azure/helpers/fraud-encrypted-datasets/notebook.yaml
+
+sed "s|\$CUSTOM_INITDATA_B64|$CUSTOM_INITDATA_B64|" notebook.yaml | oc apply -f -
 ----
 
 Wait that the pod is created.
+
 [source,sh,role=execute]
 ----
 watch oc get pods/fraud-encrypted-datasets -n fraud-detection

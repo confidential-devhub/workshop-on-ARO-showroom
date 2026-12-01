@@ -3,7 +3,7 @@
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer & Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform developer steps, and the `opsec` user to perform the operational security expert steps!
+NOTE: Remember to use the `Devel` (xref:index.adoc#panels[second tab]) user to perform developer steps, and the `opsec` user to perform the operational security expert steps!
 endif::[]
 
 In this example, we will improve the xref:simple_pod.adoc[sample-fraud-detection] pod to also perform attestation.
@@ -27,54 +27,6 @@ In this case, the application is told to fetch a key using the `DECRYPTION_KEY_P
 . The encrypted dataset is then decrypted using the downloaded key
 . The model then consumes the dataset and evaluates the transactions.
 
-[#load-key-trustee]
-== Add the application secret into Trustee
-
-pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
-
-ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[main window, upper tab]) user to perform these steps!
-endif::[]
-
-Let's add the decryption key into the Trustee. Here we are in the **trusted** cluster. As the encrypted dataset was already pre-uploaded and shared with you, we need to download the original key.
-
-[source,sh,role=execute]
-----
-### dataset decryption key - application requires it
-curl -L https://people.redhat.com/eesposit/fd-workshop-key.bin -o fd.bin
-FD_SECRET_NAME=fraud-dataset
-oc create secret generic $FD_SECRET_NAME \
-  --from-file dataset_key=fd.bin \
-  -n trustee-operator-system
-rm -rf fd.bin
-----
-
-And then instruct Trustee to load that secret into its deployment, by updating the xref:configure-trustee.adoc#trustee-kbsconfig[KbsConfig] and xref:configure-trustee.adoc#trustee-restart[restarting the Trustee deployment].
-
-[source,sh,role=execute]
-----
-echo "Default Kbsconfig - kbsSecretResources:"
-oc get kbsconfig trusteeconfig-kbs-config -n trustee-operator-system -o json \
-  | jq '.spec.kbsSecretResources'
-
-echo ""
-
-oc patch kbsconfig trusteeconfig-kbs-config \
-  -n trustee-operator-system \
-  --type=json \
-  -p="[
-    {\"op\": \"add\", \"path\": \"/spec/kbsSecretResources/-\", \"value\": \"$FD_SECRET_NAME\"},
-  ]"
-
-echo ""
-
-echo "Updated Kbsconfig - kbsSecretResources:"
-oc get kbsconfig trusteeconfig-kbs-config -n trustee-operator-system -o json \
-  | jq '.spec.kbsSecretResources'
-
-oc rollout restart deployment/trustee-deployment -n trustee-operator-system
-----
-
 == Run the application
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
@@ -89,12 +41,20 @@ Create and apply the yaml file.
 
 [source,sh,role=execute]
 ----
+# simulate Opsec -> developer handover of initdata
+CUSTOM_INITDATA_B64=$(cat ~/opsec/initdata.toml | gzip | base64 -w0)
+----
+
+[source,sh,role=execute]
+----
 cat > decryption-fd.yaml << EOF
 apiVersion: v1
 kind: Pod
 metadata:
   name: decryption-fraud-detection
   namespace: default
+  annotations:
+    io.katacontainers.config.hypervisor.cc_init_data: "$CUSTOM_INITDATA_B64"
 spec:
   runtimeClassName: kata-remote
   initContainers:

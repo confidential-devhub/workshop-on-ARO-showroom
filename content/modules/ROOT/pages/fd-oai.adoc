@@ -25,7 +25,7 @@ If you have deployed this workshop with the RHDP catalog, you can choose to have
 
 [source,sh,role=execute]
 ----
-curl -L https://raw.githubusercontent.com/confidential-devhub/workshop-on-ARO-showroom/refs/heads/main/helpers/increase_worker_size.sh -o increase_worker_size.sh
+curl -L https://raw.githubusercontent.com/confidential-devhub/workshop-on-ARO-showroom/refs/heads/azure/helpers/increase_worker_size.sh -o increase_worker_size.sh
 
 chmod +x increase_worker_size.sh
 
@@ -44,7 +44,7 @@ In order to simplify the installation of OAI and since it's not the focus of thi
 
 [source,sh,role=execute]
 ----
-curl -L https://raw.githubusercontent.com/confidential-devhub/workshop-on-ARO-showroom/refs/heads/main/helpers/install-oai.sh -o install-oai.sh
+curl -L https://raw.githubusercontent.com/confidential-devhub/workshop-on-ARO-showroom/refs/heads/azure/helpers/install-oai.sh -o install-oai.sh
 
 chmod +x install-oai.sh
 
@@ -71,7 +71,7 @@ endif::[]
 
 [source,sh,role=execute]
 ----
-curl -L https://raw.githubusercontent.com/confidential-devhub/workshop-on-ARO-showroom/refs/heads/main/helpers/run-oai-devel.sh -o run-oai-devel.sh
+curl -L https://raw.githubusercontent.com/confidential-devhub/workshop-on-ARO-showroom/refs/heads/azure/helpers/run-oai-devel.sh -o run-oai-devel.sh
 
 chmod +x run-oai-devel.sh
 
