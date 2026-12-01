@@ -30,68 +30,6 @@ The advantage of this approach is that:
 
 Sealed secrets are ideal to load credentials and sensitive data as traditional Secrets into the workload, without the need to add any sophisticated logic.
 
-=== A note on attestation
-
-At this point, we should have it clear what is attestation. But how do we actually check a system?
-
-The answer is measurements.
-
-In an attestation scenario, the client (CoCo) collects measurements from the running software, the Trusted Execution Environment (TEE) hardware and firmware and it submits a quote with the claims to the Attestation Server (Trustee). These measurements must match the trusted digests registered to the Trustee (commonly referred as reference values). This process ensures that the confidential VM (CVM) is running the expected software stack and has not been tampered with. By setting reference values, the user effectively defines the trusted digest (expected values) that Trustee expects from a valid client.
-
-We can configure reference values for the Reference Value Provider Service (RVPS) by specifying the trusted digests of your hardware platform.
-
-Red Hat currently ships an official CoCo podVM image (Confidential VM disk pre-installed and configured with CoCo components)  together with its measurements. Therefore the operational security persona simply needs to insert the values into the Trustee `rvps-configmap.yaml`. Such values ensure that CoCo is running that specific image, with a RH kernel and specific features like initdata policy enabled.
-
-We also developed a tool that is able to automatically pull the RH artifact (podVM image), verify that it's signed by RH, and extract the reference values: it's called https://github.com/confidential-devhub/veritas[veritas]. Works also for bare metal.
-
-Let's look at what we have in trustee:
-
-NOTE: Remember to use the `Opsec` (xref:index.adoc#panels[first tab]) user to perform these steps!
-
-[source,sh,role=execute]
-----
-oc extract configmap/trusteeconfig-rvps-reference-values -n trustee-operator-system --to=- | jq 'map_values(@base64d | fromjson)'
-----
-
-Expected output:
-
-[source,texinfo,subs="attributes"]
-----
-# reference_value
-{
-  "snp_pcr03": {
-    "name": "snp_pcr03",
-    "expiration": "2099-12-31T00:00:00Z",
-    "value": [
-      "3d458cfe55cc03ea1f443f1562beec8df51c75e14a9fcf9a7234a13f198e7969"
-    ]
-  },
-  "snp_pcr09": {
-    "name": "snp_pcr09",
-    "expiration": "2099-12-31T00:00:00Z",
-    "value": [
-      "d1cae3deb8d851ef5b84e12e062a01a8477accaf9f56b8f5fce3712277f8259b"
-    ]
-  },
-  "snp_pcr11": {
-    "name": "snp_pcr11",
-    "expiration": "2099-12-31T00:00:00Z",
-    "value": [
-      "e452cb69e06aeeaf1f739b2145580a384a470e11c1ee144bbbda26cbbeb2cfda"
-    ]
-  },
-  "snp_pcr12": {
-    "name": "snp_pcr12",
-    "expiration": "2099-12-31T00:00:00Z",
-    "value": [
-      "0c59201eb7c2dbd84a2870304a62373e66f6aec93d549f4b0708ae5a6f49eed3"
-    ]
-  }
-}
-----
-
-On the cloud, we use PCRs since the measurements are done by the TPM. Each measures something else - kernel, command line, etc.
-
 == The Confidential Workflow
 
 Also in this case, the application is told to find the decryption key using the `DECRYPTION_KEY_PATH` env variable.

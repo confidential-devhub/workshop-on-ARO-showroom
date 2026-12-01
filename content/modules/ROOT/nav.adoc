@@ -7,6 +7,7 @@
 * xref:deployment-settings.adoc[Deploy CoCo]
 ** xref:fraud-detection-sample.adoc[About the workload]
 ** xref:simple_pod.adoc[CoCo with default settings]
+** xref:custom_initdata_simple.adoc[Initdata and attestation]
 ** xref:sealed_pod.adoc[Attestation: sealed secrets]
 ** xref:custom_initdata.adoc[Customize initdata]
 ** xref:restrict-trustee.adoc[Restrict resource access in Trustee]
