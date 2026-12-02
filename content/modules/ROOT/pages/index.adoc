@@ -96,8 +96,8 @@ This lab runs on Azure cloud. It runs a Single Node Openshift cluster with every
 
 However, we need to make an architectural distinction between cloud and bare metal deployments:
 
-* On bare metal, a kata confidential VM (CVM) runs typically **inside** the cluster worker node
-* On cloud environment, there are some limitations on nested virtualization, so we use the *peer-pods* technology which allows to run the CVM **outside** the worker node, but connecting it to the cluster to make it look as it was inside.
+* On bare metal, a kata confidential VM (CVM) runs typically **inside** the cluster worker node, using the local hypervisor.
+* On cloud environments like this lab, there are some limitations on nested virtualization, so we use the *peer-pods* technology which allows to run the CVM **outside** the worker node, but connecting it to the cluster to make it look as it was inside.
 
 image::pp.png[link=self, window=blank]
 
