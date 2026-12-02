@@ -6,15 +6,6 @@ Therefore please use the **Opsec** tab (first one) when executing the commands a
 
 We will show the main configurations and what their purpose is.
 
-== Set the working directory
-
-Set the working directory for this workshop session. On the bastion VM this is your home directory; locally it can be any folder you choose.
-
-[source,sh,role=execute]
-----
-export BASE_DIR=$(pwd)
-----
-
 [#credentials]
 == Log in to the environment
 

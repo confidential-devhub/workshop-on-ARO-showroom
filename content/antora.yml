@@ -14,7 +14,7 @@ asciidoc:
     page-pagination: true
     aro_console: https://placeholder_openshift_web_console
     azure_resource_group: insert_your_rg_here
-    aro_kube_username: kubeadmin
+    aro_kube_username: insert_your_opsec_user_here
     aro_kube_password: insert_your_pw_here
     guid: insert-your-guid-here
     azure_service_principal_id: insert_your_sp_here
