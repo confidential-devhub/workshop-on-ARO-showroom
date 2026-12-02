@@ -20,13 +20,11 @@ In other words, the workflow is the following:
 
 image::workflow.png[link=self, window=blank]
 
-. A Confidential Container is developed in a secure environment. In addition to the traditional development steps, two additional actions are necessary:
-.. The binary/pod image is encrypted with a secure key, which is **not** embedded inside the container.
-.. The container logic is extended to initially perform a `curl http://127.0.0.1:8006/cdh/resource/<path to the Trustee secret>` to fetch the secret from Trustee, assuming attestation was successful, and decrypt the application/container.
-. The Trustee operator is installed and configured in a secure environment, and the secure key used to encrypt the pod is loaded into it.
+. A Confidential Container workload is developed in a secure environment. In order to make attestation meaningful, something in the image is encrypted with a secure key, which is **not** embedded inside the container.
+. The Trustee operator is installed and configured in a secure environment, and the secure key used to encrypt the application is loaded into it.
 . In the untrusted cluster, OSC is installed and configured to use CoCo and connect with Trustee.
 . The developed CoCo pod is started. The pod starts in a Confidential VM, which then starts the actual containerized application.
-. The application performs the `curl` call to ask for the secret
-. The `Trustee agent` running inside the Confidential VM takes care of getting evidence from TEE, OS and various software, prepare an attestation report and send it to the Trustee **together with the request for that secret**.
-. Trustee analyzes the report, and if it is matching the expected values, it means the CoCo pod is running in a secure environment. If the policy to provide that specific secret to that specific pod passes, sends back the requested key to the pod.
-. The pod gets the key, unlocks the binary/container image and starts running as usual.
+. Attestation needs to be performed to ask for the secret key, as the application needs it to start/continue.
+. The `Trustee agent` running inside the Confidential VM takes care of getting evidence from TEE, OS and various software, prepares an attestation report and sends it to the Trustee **together with the request for that secret**.
+. Trustee analyzes the report, and if it is matching the expected values, it means the CoCo pod is running in a secure environment. If the policy to provide that specific secret to that specific pod passes, it sends back the requested key to the pod.
+. The pod gets the key, unlocks the encrypted content and starts/continues running as usual.
