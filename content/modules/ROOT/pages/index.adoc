@@ -28,70 +28,67 @@ This workshop demystifies the CoCo threat model and architecture. We will demons
 
 We will show 3 different personas:
 
-* The *operational security (OpSec)* persona, which is responsible of the overall security and ensuring that CoCo is actually working and protecting the workload. This persona knows well what CoCo is, studied the whole xref:index-theory.adoc[CoCo theory chapter] of this workshop, and knows how to install and configure it (especially Trustee), and has access to Trustee to insert secrets and configure the policies.
+* The *operational security (OpSec)* persona, which is responsible for the overall security and ensuring that CoCo is actually working and protecting the workload. This persona knows well what CoCo is, studied the whole xref:index-theory.adoc[CoCo theory chapter] of this workshop, and knows how to install and configure it (especially Trustee), and has access to Trustee to insert secrets and configure the policies.
 
 * The *cluster admin* persona, in charge of maintaining and monitoring the cluster. In the CoCo threat model, the **cluster admin is not trusted**. This person can potentially see what a traditional pod is doing, read secrets inside the cluster, and manipulate settings and container images.
 
 * The *application developer* persona, which has **very little to no knowledge of CoCo**. He/she doesn't need to know about the CoCo architecture, what attestation is, and doesn't need to do **any** modification in the application to run it with CoCo. In some environment, this persona could very well be completely oblivious to CoCo, if operations like the secret management is handled by the operational security persona. In others, it has to have a very minimal knowledge, for example know that secrets are stored and managed somewhere else (Trustee).
 
-TODO: // Insert image of 3 persona
+image::persona.png[link=self, window=blank]
 
-During the catalog deployment, the workshop will automatically perform the setup steps below, simulating the correspective users actions:
+During the catalog deployment, the workshop will automatically perform the setup steps below, simulating the corresponding users actions:
 
 . Setup phase 1: install and configure the trusted cluster (Trustee and secrets)
-  .. The *operational security* persona, responsible of the cluster(s) security, installs and configures Trustee in a **trusted and secure** cluster, by defining all security policies.
+  .. The *operational security* persona, responsible for the cluster(s) security, installs and configures Trustee in a **trusted and secure** cluster, by defining all security policies.
 
 . Setup phase 2: install and configure the untrusted cluster (where CoCo runs)
   .. The *cluster admin* installs and configures OSC in the **untrusted** cluster, where the CoCo application will be first checked by Trustee and its policies, and then run.
 
-TODO: Image of setup
-
 The focus in this workshop will be on the deployment phase:
 
-  . The *application developer* provides the application-specific secrets to the *operational security* persona that then uploads them in Trustee (or in a more relaxed env, uploads them directly) and creates the necessary sealed secres (more on this later).
+  . The *application developer* provides the application-specific secrets to the *operational security* persona that then uploads them in Trustee (or in a more relaxed env, uploads them directly) and creates the necessary sealed secrets (more on this later).
   . The *application developer* launches various applications
   .. If they behave as expected, and secrets are available, it means the application is running securely despite not trusting the cluster and admin where it runs.
-  .. If they don't, it means something has been compromised or forbidden by security policies. The developer needs the operational security responsible helo to understand what is happening and how to solve the issue.
+  .. If they don't, it means something has been compromised or forbidden by security policies. The developer needs the operational security responsible help to understand what is happening and how to solve the issue.
 
-TODO: Image of deployment phase
-
+image::clusters.png[link=self, window=blank]
 
 == Theory vs Practice
 
 IMPORTANT: In this workshop, we will install Trustee in the **same cluster** that hosts OSC and therefore Confidential Containers. **This is not a suitable solution for production environments.**
-Because the Trustee operator contains the reference values and secrets that are necessary to establish if a Confidential Container is running in a truly safe environment, it should be installed in a separate cluster running in a trusted environment (on prem, for example).
+Because the Trustee operator contains the reference values and secrets that are necessary to establish if a Confidential Container is running in a truly safe environment, it should be installed in a separate cluster running in a trusted environment (on prem, for example). OSC instead should run in the infrastructure that you do not (necessarily need to) trust, which we will call the "untrusted" cluster.
 Because of the limitations of this workshop, it is not possible to set up two clusters.
 You can assume that **everything running in the trustee-operator-system namespace should run in a trusted, separate environment**.
 
-TODO: // Insert image of separated cluster vs this workshop
+image::setup.png[link=self, window=blank]
 
 In order to simulate this, we restricted the user privileges so that:
 * The *cluster admin* called `admin` cannot access the `trustee-operator-system` namespace (Where Trustee runs)
 * The *operational security* persona called `opsec` can only access the `trustee-operator-system` namespace
 * The *application developer* called `devel` can only access the `default` and `fraud-detection` namespaces
-This is done to mimic a real scenario situation where different persona have different access levels.
+This is done to mimic a real scenario where different personas have different access levels.
 
 [#panels]
 image::panels.png[link=self, window=blank]
 The above figure shows the workshop interface.
 
 Looking at the right panel, you will notice three terminal tabs, one per persona (opsec, devel and admin), each logged into the cluster with its own OpenShift user.
-Next to them there is the OCP console (not necessarily needed in the workhop), and the documentation for OSC and Trustee.
+Next to them there is the OCP console (not necessarily needed in the workshop), and the documentation for OSC and Trustee.
 
 == A crash course on kata containers
 
 A kata container is simply a pod running in a virtual machine (VM), which is pretty transparent to the container/platform but adds an additional layer of isolation.
 
-The goal of kata containers is to **sandbox** the application, meaning it cannot escape its environment and acces the host platform or other tenants.
+The goal of kata containers is to **sandbox** the application, meaning it cannot escape its environment and access the host platform or other tenants.
 
-TODO: Image of kata containers
+image::kata.png[link=self, window=blank]
 
 A confidential container is just an "upgraded" version of kata: it runs the pod in a confidential virtual machine (CVM), which differs from a normal VM because it has a hardware-based trusted execution environment
 (TEE) which allows it to encrypt its own memory, so that not even **the host that created it is able to inspect the memory of the running CVM**.
 
 Like Kata, this isolates workloads from each other and protects the cluster from the workload—but it goes a step further with guest isolation, protecting the workload from the cluster itself.
 
-TODO: image of coco
+image::coco.png[link=self, window=blank]
 
 === Bare metal vs cloud
 
@@ -102,6 +99,6 @@ However, we need to make an architectural distinction between cloud and bare met
 * On bare metal, a kata confidential VM (CVM) runs typically **inside** the cluster worker node
 * On cloud environment, there are some limitations on nested virtualization, so we use the *peer-pods* technology which allows to run the CVM **outside** the worker node, but connecting it to the cluster to make it look as it was inside.
 
-TODO: image BM vs peer-pods
+image::pp.png[link=self, window=blank]
 
 Ok, let's now start looking inside the cluster!

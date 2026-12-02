@@ -256,7 +256,7 @@ Let's run the pod.
 oc apply -f sealed-fd.yaml
 ----
 
-Wait that the pod is created.
+Wait for the pod to be created.
 
 [source,sh,role=execute]
 ----

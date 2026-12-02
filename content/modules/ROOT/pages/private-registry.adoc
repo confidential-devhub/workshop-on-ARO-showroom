@@ -6,7 +6,7 @@ In an untrusted cluster scenario, exposing the pull secret as a traditional Secr
 
 Fortunately, we can leverage again initdata and Trustee to make pull secrets only delivered to specific pods when they successfully pass attestation.
 
-In this example, we will proceed to run a private image (`quay.io/confidential-devhub/signed/private`) that not accessible without the right credentials.
+In this example, we will proceed to run a private image (`quay.io/confidential-devhub/signed/private`) that is not accessible without the right credentials.
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
 
@@ -125,7 +125,7 @@ oc get configmap trusteeconfig-rvps-reference-values \
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
 
-Once that Trustee is set up, we can inject our custom initdata and see the pod running with the private image.
+Once Trustee is set up, we can inject our custom initdata and see the pod running with the private image.
 
 === Verify that the image is actually private
 
@@ -227,7 +227,7 @@ Let's run the pod.
 oc apply -f private-confidential-devhub.yaml
 ----
 
-Wait that the pod is created.
+Wait for the pod to be created.
 
 [source,sh,role=execute]
 ----

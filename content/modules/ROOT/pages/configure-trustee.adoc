@@ -7,7 +7,7 @@ What is already configured but not covered in this workshop is:
 * https keys: ensure the confidential container <--> trustee communication is encrypted
 * attestation token key: a signed bearer token that acts as a session credential, allowing a CoCo pod to retrieve secrets across multiple requests without re-attesting.
 * Trustee route: a passthrough route to avoid using OCP certificates
-* KbsConfig: tells Trustee which Secret/Configmap is used for what (adds secret )
+* KbsConfig: tells Trustee which Secret/Configmap is used for what (adds secret)
 * Attestation policy: tells Trustee how to compare the reference values
 * Resource access policy: tells Trustee which resources can a pod with a specific, trusted initdata access. This will be revisited if time permits.
 
@@ -16,7 +16,7 @@ What is already configured but not covered in this workshop is:
 
 This is a Secret that sets whether to enforce the container image signature verification feature or not.
 
-If enabled, all containers images not signed by the trusted certificate provided in the container image verification secret will not be run.
+If enabled, all container images not signed by the trusted certificate provided in the container image verification secret will not be run.
 
 In order to use it, there are three components to set up:
 
@@ -80,7 +80,7 @@ oc extract secrets/trustee-image-policy -n trustee-operator-system --to=-
 
 Notice how it defaults to `reject`: if the image is not coming from the registry below, the CVM will refuse it.
 
-If the image is coming from `quay.io/confidential-devhub/signed` (regardless of the tag), ensure that it is signed by comparing it with the public key stored at `kbs:///default/conf-devhub-signature/pub-key"`. This means the CVM guest component will need to ask Trustee again for a key stored called `pub-key` stored in the OCP Secret `conf-devhub-signature`.
+If the image is coming from `quay.io/confidential-devhub/signed` (regardless of the tag), ensure that it is signed by comparing it with the public key stored at `kbs:///default/conf-devhub-signature/pub-key`. This means the CVM guest component will need to ask Trustee again for a key called `pub-key` stored in the OCP Secret `conf-devhub-signature`.
 
 In fact, if we check the Trustee again, we will see that there is a secret called `conf-devhub-signature` with a key called `pub-key`:
 
@@ -109,7 +109,7 @@ For more information on security policy, see https://github.com/containers/image
 
 The initdata specification provides a flexible way to initialize a CoCo peer pod with sensitive or workload-specific data at runtime, avoiding the need to embed such data in the CVM image. This enhances security by reducing exposure of confidential information and improves flexibility by eliminating custom image builds. For example, initdata can configure the Trustee URL and https certificate, the image signature policy to use, and much more.
 
-The initdata policy is something that is actually added in the confidential container (as annotation). However, because a confidential container is running on an untrusted environment, one cannot trust that it will be correctly inserted. Therefore, after being created and before being used it gets "measured" (a criptographic hash is produced) and this digest is stored in the Trustee, in a list of trusted digests called reference values.
+The initdata policy is something that is actually added in the confidential container (as annotation). However, because a confidential container is running on an untrusted environment, one cannot trust that it will be correctly inserted. Therefore, after being created and before being used it gets "measured" (a cryptographic hash is produced) and this digest is stored in the Trustee, in a list of trusted digests called reference values.
 
 In this way, if an attacker compromises the CoCo initdata, Trustee will detect it and will refuse attestation.
 
@@ -118,16 +118,14 @@ We can apply an initdata configuration by using one of the following methods:
 * Globally by including it in the peer pods config map, setting a cluster-wide default for all pods.
 * For a specific pod when configuring a pod workload object, allowing customization for individual workloads.
 +
-The `io.katacontainers.config.hypervisor.cc_init_data` annotation under `metadata:annotations:` in the pod yaml spec overrides the global `INITDATA` setting in the xref:configure-osc.adoc#pp-cm[peer pods config map] for that specific pod. The Kata runtime handles this precedence automatically at pod creation time.
+The `io.katacontainers.config.hypervisor.cc_init_data` annotation under `metadata:annotations:` in the pod yaml spec overrides the global `INITDATA` setting in the peer pods config map for that specific pod. The Kata runtime handles this precedence automatically at pod creation time.
 
 [#trustee-ip]
-=== Get the a default initdata policy
+=== Get the default initdata policy
 
-In this section, we will get the initdata that was set up as global in the xref:configure-osc.adoc#pp-cm[OSC operator configmap]. This policy will be used when the CoCo pod doesn't specify a specific one in its annotations.
+In this section, we will get the initdata that was set up as global in the OSC operator configmap. This policy will be used when the CoCo pod doesn't specify a specific one in its annotations.
 
-------------------------------- HERE:
-
-In this policy, we will set the Trustee address in the internal CVM components. We will use `TRUSTEE_HOST` defined previously when xref:configure-trustee.adoc#trustee-route[configuring the Trustee].
+In this policy, we will set the Trustee address in the internal CVM components. We will use `TRUSTEE_HOST` defined previously when configuring the Trustee.
 
 [source,sh,role=execute]
 ----
@@ -260,7 +258,7 @@ You can configure reference values for the Reference Value Provider Service (RVP
 
 Red Hat currently ships an official CoCo podVM image (Confidential VM disk pre-installed and configured with CoCo components)  together with its measurements. Therefore we simply need to insert the values into `rvps-configmap.yaml`. Such values ensure that CoCo is running that specific image, with a RH kernel and specific features like initdata policy enabled.
 
-A dummy reference value config is created by `Trusteeconfig` as `trusteeconfig-rvps-reference-values` ConfigMap, and given to the xref:configure-trustee.adoc#trustee-kbsconfig[KbsConfig] in the `kbsRvpsRefValuesConfigMapName` field.
+A dummy reference value config is created by `Trusteeconfig` as `trusteeconfig-rvps-reference-values` ConfigMap, and given to the KbsConfig in the `kbsRvpsRefValuesConfigMapName` field.
 
 We developed a tool that is able to automatically pull the RH artifact (podVM image), verify that it's signed by RH, and extract the reference values: it's called https://github.com/confidential-devhub/veritas[veritas].
 

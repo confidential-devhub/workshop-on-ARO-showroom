@@ -22,7 +22,7 @@ curl -fsSL -o notebook.yaml \
 sed "s|\$CUSTOM_INITDATA_B64|$CUSTOM_INITDATA_B64|" notebook.yaml | oc apply -f -
 ----
 
-Wait that the pod is created.
+Wait for the pod to be created.
 
 [source,sh,role=execute]
 ----

@@ -15,7 +15,7 @@ We will not perform any secret retrieval from Trustee, keeping the modifications
 
 image::blackbox.png[link=self, window=blank]
 
-In the above image we can see how the traditional pod is transformed into CoCo: this is the “blackbox” deployment, a very trivial example where the dataset key attached to the fraud-detection container image. Transforming the standard application into a CoCo deployments results in no change in the image, with the benefit of adding an additional layer of protection (memory encryption).
+In the above image we can see how the traditional pod is transformed into CoCo: this is the “blackbox” deployment, a very trivial example where the dataset key is attached to the fraud-detection container image. Transforming the standard application into a CoCo deployment results in no change in the image, with the benefit of adding an additional layer of protection (memory encryption).
 
 == The Workflow
 
@@ -95,7 +95,7 @@ Let's run the pod:
 oc apply -f sample-fd.yaml
 ----
 
-Wait that the pod is created:
+Wait for the pod to be created:
 
 [source,sh,role=execute]
 ----

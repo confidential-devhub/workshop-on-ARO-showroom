@@ -17,7 +17,7 @@ NOTE: Remember to use the `Opsec` (xref:index.adoc#panels[first tab]) user to pe
 
 This is a Secret that sets whether to enforce the container image signature verification feature or not.
 
-If enabled, all containers images not signed by the trusted certificate provided in the container image verification secret will not be run.
+If enabled, all container images not signed by the trusted certificate provided in the container image verification secret will not be run.
 
 In order to use it, there are three components to set up:
 
@@ -81,8 +81,8 @@ oc extract secrets/trustee-image-policy -n trustee-operator-system --to=-
 
 Notice how it defaults to `reject`: if the image is not coming from the registry below, the CVM will refuse it.
 
-If the image is coming from `quay.io/confidential-devhub/signed` (regardless of the tag), ensure that it is signed by comparing it with the public key stored at `kbs:///default/conf-devhub-signature/pub-key"`.
-This means the CVM guest component will need to ask Trustee again for a key stored called `pub-key` stored in the OCP Secret `conf-devhub-signature`.
+If the image is coming from `quay.io/confidential-devhub/signed` (regardless of the tag), ensure that it is signed by comparing it with the public key stored at `kbs:///default/conf-devhub-signature/pub-key`.
+This means the CVM guest component will need to ask Trustee again for a key called `pub-key` stored in the OCP Secret `conf-devhub-signature`.
 
 In fact, if we check the Trustee again, we will see that there is a secret called `conf-devhub-signature` with a key called `pub-key`:
 
@@ -190,7 +190,7 @@ Let's run it and see what happens:
 oc apply -f unsigned-confidential-devhub.yaml
 ----
 
-While we wait that it boots, let's look at the events in the pod:
+While we wait for it to boot, let's look at the events in the pod:
 
 [source,sh,role=execute]
 ----

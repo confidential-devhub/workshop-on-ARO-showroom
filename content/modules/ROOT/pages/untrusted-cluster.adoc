@@ -1,8 +1,8 @@
 = Untrusted cluster
 
-This chapter focuses on show the untrusted cluster is configured. In this setup, we can act as two personas:
+This chapter focuses on showing how the untrusted cluster is configured. In this setup, we can act as two personas:
 
-* The **untrusted cluster admin**  that installed and configure OSC
+* The **untrusted cluster admin** that installed and configured OSC
 * The **developer** that wants to safely run an application in the untrusted cluster, without leaking secrets to the admin or the infrastructure
 
 The admin of the untrusted cluster is by definition **not** trusted. Which means he/she could install a modified version of OSC, alter the container image, CVM and so on.
@@ -13,7 +13,7 @@ He/she wants to safely run an application, without learning all the details of c
 Therefore please when required, use the **Developer** tab (second one) or **Admin** tab (third one) when executing the commands as the corresponding persona.
 
 [#credentials]
-== Log in into the environment
+== Log in to the environment
 
 Go into the **Admin** terminal and run the following command to log into Azure with the right service principal:
 
@@ -29,18 +29,18 @@ az login --service-principal \
 If you need to use the web UI (not necessary in this workshop):
 
 * Navigate to the {aro_console}[Openshift Console, window=blank]
-* Login as admin:
+* Log in as admin:
 ** *Username:* {coco_admin_user}
 ** *Password:* {coco_admin_password}
 
 
-* Login as devel:
+* Log in as devel:
 ** *Username:* {coco_devel_user}
 ** *Password:* {coco_devel_password}
 
 == Operators installed
 
-Because everything is already pre-configured, all we can check now in the trusted cluster are the installed operators:
+Because everything is already pre-configured, all we can check now in the untrusted cluster are the installed operators:
 
 TODO: image of OSC
 
@@ -58,5 +58,5 @@ cert-manager-operator.v1.20.1           cert-manager Operator for Red Hat OpenSh
 sandboxed-containers-operator.v1.13.1   OpenShift sandboxed containers Operator       1.13.1              sandboxed-containers-operator.v1.13.0   Succeeded
 ----
 
-As you can see, the main one is the Openshift Sandboxed Containers, which will be use to deploy confidential containers.
+As you can see, the main one is the Openshift Sandboxed Containers, which will be used to deploy confidential containers.
 

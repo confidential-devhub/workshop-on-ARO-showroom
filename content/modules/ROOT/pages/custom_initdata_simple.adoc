@@ -4,9 +4,9 @@ pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer & 
 
 NOTE: Remember to use the `Devel` (xref:index.adoc#panels[second tab]) user to perform developer steps, and the `opsec` (xref:index.adoc#panels[first tab]) user to perform the operational security expert steps!
 
-Having such restrictive policy where one cannot see logs nor execute is secure, but it's a bit inconvinient in some use cases. Especially in this lab, as we don't know if the application actually ran.
+Having such restrictive policy where one cannot see logs nor execute is secure, but it's a bit inconvenient in some use cases. Especially in this lab, as we don't know if the application actually ran.
 
-But not only this lab use case. Suppose the developer wants to be able to debug or check some informations in a running CoCo pod. With the default restrictive policy, any exec command will be forbidden. On the other side, relaxing to allow exec is also not recommended, as it would allow anyone with cluster/namespace access to enter the pod and inspect data.
+But not only this lab use case. Suppose the developer wants to be able to debug or check some information in a running CoCo pod. With the default restrictive policy, any exec command will be forbidden. On the other side, relaxing to allow exec is also not recommended, as it would allow anyone with cluster/namespace access to enter the pod and inspect data.
 
 The solution is to use a custom policy that only allows specific commands. Such policy is defined in a specific specification called **initdata**.
 
@@ -30,7 +30,7 @@ The initdata policy is something that is actually added in the confidential cont
 
 How does attestation work?
 
-In an attestation scenario, the client (CoCo) collects measurements from the running software, the Trusted Execution Environment (TEE) hardware and firmware and it submits a quote with the claims to the Attestation Server (Trustee). These measurements must match the trusted digests registered to the Trustee (commonly referred as reference values). This process ensures that the confidential VM (CVM) is running the expected software stack and has not been tampered with. By setting reference values, the user effectively defines the trusted digest (expected values) that Trustee expects from a valid client.
+In an attestation scenario, the client (CoCo) collects measurements from the running software, the Trusted Execution Environment (TEE) hardware and firmware and it submits a quote with the claims to the Attestation Server (Trustee). These measurements must match the trusted digests registered to the Trustee (commonly referred to as reference values). This process ensures that the confidential VM (CVM) is running the expected software stack and has not been tampered with. By setting reference values, the user effectively defines the trusted digest (expected values) that Trustee expects from a valid client.
 
 We can configure reference values for the Reference Value Provider Service (RVPS) by specifying the trusted digests of your hardware platform.
 
@@ -91,7 +91,7 @@ As we will see, we need to add the initdata as PCR8 in the reference values.
 [#trustee-ip]
 === Create an initdata policy
 
-In this section, we will create an the initdata to replace the default one that is shipped in the OSC operator configmap, which is minmal and just disables everything.
+In this section, we will create the initdata to replace the default one that is shipped in the OSC operator configmap, which is minimal and just disables everything.
 
 In this policy, we will set the Trustee address in the internal CVM components.
 
@@ -205,7 +205,7 @@ echo ""
 What this initdata does is:
 
 * Set the Trustee URL and certificate, so the CoCo guest components know where to perform attestation
-* Set the `policy.rego` file, to point which kata API call the container is allowed to perform. These involve esposing logs and restrict/block exec.
+* Set the `policy.rego` file, to point which kata API call the container is allowed to perform. These involve exposing logs and restrict/block exec.
 
 
 In order to securely allow the user to manually perform some commands, we restrict the `exec` commands to only allow the secret fetching, and nothing else. `allowed_commands` defines the only commands allowed to be exec'ed into the CoCo pod.
@@ -214,7 +214,7 @@ What the above means is that the defined commands to `curl attestation-status/st
 
 [IMPORTANT]
 ====
-In general, using custom initdata is the preferred and safer way to define initdata, rather than having a generic single policy for all pods. In this workshop are using a generic one to simplify the user experience.
+In general, using custom initdata is the preferred and safer way to define initdata, rather than having a generic single policy for all pods. In this workshop we are using a generic one to simplify the user experience.
 ====
 
 [#trustee-pr]
@@ -293,7 +293,7 @@ pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
 
 NOTE: Remember to use the `Devel` (xref:index.adoc#panels[second tab]) user to perform these steps!
 
-Once that Trustee is updated, we can inject our custom initdata and see the pod running with a slightly relaxed but still secure policy.
+Once Trustee is updated, we can inject our custom initdata and see the pod running with a slightly relaxed but still secure policy.
 
 To keep things as simple as possible, we will use the xref:simple_pod.adoc[CoCo pod with default settings] example.
 
@@ -344,7 +344,7 @@ Let's run the pod.
 oc apply -f relaxed-fd.yaml
 ----
 
-Wait that the pod is created.
+Wait for the pod to be created.
 
 [source,sh,role=execute]
 ----
@@ -353,7 +353,7 @@ watch oc get pods/initdata-fraud-detection -n default
 
 The pod is ready when the `STATUS` is in `Running`.
 
-== Verify that is possible to exec
+== Verify that it is possible to exec
 
 Once the pod is ready, let's try to exec into it.
 

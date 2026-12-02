@@ -55,7 +55,7 @@ oc create secret generic $AZURE_SAS_SECRET_NAME \
   -n trustee-operator-system
 ----
 
-And then instruct Trustee to load that secret into its deployment, by updating the xref:configure-trustee.adoc#trustee-kbsconfig[KbsConfig] and xref:configure-trustee.adoc#trustee-restart[restarting the Trustee deployment].
+And then instruct Trustee to load that secret into its deployment, by updating the KbsConfig and restarting the Trustee deployment.
 
 [source,sh,role=execute]
 ----
@@ -128,5 +128,5 @@ Let's create a notebook and run it as CoCo.
 
 This notebook specifically uses python sdk to download the encrypted data from Azure for two reasons:
 
-* Closely align with regular interactive AI workflows which uses python SDKs to download data from s3, azure, minio etc.
+* Closely align with regular interactive AI workflows which use python SDKs to download data from s3, azure, minio etc.
 * Provides an example of programmatic storage access for AI workloads when using the peer-pods approach.

@@ -6,9 +6,9 @@ ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
 NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform developer steps, and the `opsec` user to perform the operational security expert steps!
 endif::[]
 
-Having such restrictive initdata policy is secure, but it's a bit inconvinient in some use cases.
+Having such restrictive initdata policy is secure, but it's a bit inconvenient in some use cases.
 
-Suppose the developer wants to be able to debug or check some informations in a running CoCo pod. With the default restrictive policy, any exec command will be forbidden. On the other side, relaxing to allow exec is also not recommended, as it would allow anyone with cluster/namespace access to enter the pod and inspect data.
+Suppose the developer wants to be able to debug or check some information in a running CoCo pod. With the default restrictive policy, any exec command will be forbidden. On the other side, relaxing to allow exec is also not recommended, as it would allow anyone with cluster/namespace access to enter the pod and inspect data.
 
 The solution is to use a custom initdata policy that only allows specific commands.
 
@@ -163,7 +163,7 @@ ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
 NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform these steps!
 endif::[]
 
-Once that Trustee is set up, we can inject our custom initdata and see the pod running with a slightly relaxed but still secure policy.
+Once Trustee is set up, we can inject our custom initdata and see the pod running with a slightly relaxed but still secure policy.
 
 To keep things as simple as possible, we will use the xref:simple_pod.adoc[CoCo pod with default settings] example.
 
@@ -214,7 +214,7 @@ Let's run the pod.
 oc apply -f relaxed-fd.yaml
 ----
 
-Wait that the pod is created.
+Wait for the pod to be created.
 
 [source,sh,role=execute]
 ----
@@ -223,7 +223,7 @@ watch oc get pods/initdata-fraud-detection -n default
 
 The pod is ready when the `STATUS` is in `Running`.
 
-== Verify that is possible to exec
+== Verify that it is possible to exec
 
 Once the pod is ready, let's try to exec into it.
 

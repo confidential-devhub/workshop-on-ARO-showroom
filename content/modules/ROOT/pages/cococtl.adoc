@@ -10,7 +10,7 @@ In the previous examples, we manually added `runtimeClassName: kata-remote`, ini
 
 https://github.com/confidential-devhub/cococtl[cococtl] is a command-line tool that automates all of this: it takes an existing pod YAML and produces a CoCo-ready manifest, handling the runtime class, initdata, sidecar injection, and port forwarding configuration for you.
 
-This is expecially useful for the developer persona, as it allows to abstract the CoCo concept completely and removes the burden to have the developer persona understanding this technology.
+This is especially useful for the developer persona, as it allows to abstract the CoCo concept completely and removes the burden to have the developer persona understanding this technology.
 
 In this example, we will show how to transform an existing pod manifest into a CoCo deployment using `cococtl apply`.
 
@@ -165,7 +165,7 @@ cat app.yaml
 echo ""
 ----
 
-This pod has a main container (`http-echo`) that reference the `my-app-secret` and runs a simple Python HTTP server on port 8080.
+This pod has a main container (`http-echo`) that references the `my-app-secret` and runs a simple Python HTTP server on port 8080.
 
 Note that we don't run this pod yet.
 

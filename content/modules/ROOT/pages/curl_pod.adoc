@@ -105,7 +105,7 @@ echo ""
 
 Notice how we added a new `fetch-secret` initContainer, that ensures that the decryption key is fetched from the Trustee pod. The goal of this init container is to take care of performing the attestation, so that **the main application logic does not need to be modified**.
 
-IMPORTANT: Notice how the `curl` call in the init container is connecting with `http://127.0.0.1`. This is done on purpose, because the CoCo technology is designed to avoid hardcoding any special logic into the container. This means that a Confidential Container doesn't have to know where the Trustee lives, what is its ip, or even care about the attestation report. This is provided in the `INITDATA`, which in this case is the default given in the xref:configure-osc.adoc#pp-cm[peer-pods configmap]. Such url is then forwarded to the local `Trustee agent` running in side the CoCo Confidential VM automatically, so all the CoCo pod application has to do is communicate **locally** (therefore `http` is enough) with the local `Trustee agent` and ask for the path representing the secret it would like to get, in this case `fraud-dataset/dataset_key`. The `Trustee agent` will then take care of collecting hardware & software attestation proofs, create an attestation report, establish an `https` connection with the remote attester `Trustee operator`, and then perform the attestation process.
+IMPORTANT: Notice how the `curl` call in the init container is connecting with `http://127.0.0.1`. This is done on purpose, because the CoCo technology is designed to avoid hardcoding any special logic into the container. This means that a Confidential Container doesn't have to know where the Trustee lives, what is its ip, or even care about the attestation report. This is provided in the `INITDATA`, which in this case is the default given in the peer-pods configmap. Such url is then forwarded to the local `Trustee agent` running inside the CoCo Confidential VM automatically, so all the CoCo pod application has to do is communicate **locally** (therefore `http` is enough) with the local `Trustee agent` and ask for the path representing the secret it would like to get, in this case `fraud-dataset/dataset_key`. The `Trustee agent` will then take care of collecting hardware & software attestation proofs, create an attestation report, establish an `https` connection with the remote attester `Trustee operator`, and then perform the attestation process.
 
 Let's run the pod.
 
@@ -217,7 +217,7 @@ Expected output (filtering the important logs only):
 ...
 ----
 
-In this formatted log, we can see how the `AzSnpVtpm` Verifier check passed, how the `trustee-image-policy/policy` policy for the image signature was requested and how subsequently the `conf-devhub-signature/pub-key` public key was fetched to ensure the signature is correct. Lastly, `default/fraud-dataset/dataset_key` was requested by our custom intcontainer.
+In this formatted log, we can see how the `AzSnpVtpm` Verifier check passed, how the `trustee-image-policy/policy` policy for the image signature was requested and how subsequently the `conf-devhub-signature/pub-key` public key was fetched to ensure the signature is correct. Lastly, `default/fraud-dataset/dataset_key` was requested by our custom init container.
 
 == Considerations
 

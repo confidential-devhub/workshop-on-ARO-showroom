@@ -6,9 +6,9 @@ ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
 NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform developer steps, and the `opsec` user to perform the operational security expert steps!
 endif::[]
 
-So far, for semplicity we always allowed all pods to be able to access the same Trustee resources.
+So far, for simplicity we always allowed all pods to be able to access the same Trustee resources.
 
-However, in a production environment, this is never the case. We want to restrict pods to be able to have their own their own secrets.
+However, in a production environment, this is never the case. We want to restrict pods to be able to have their own secrets.
 
 In this example, we will only allow a single pod to be able to fetch the decryption key to decrypt the dataset, while the others will fail to get it, despite running in a secure CoCo environment too.
 
@@ -22,7 +22,7 @@ In this example, we will have three example pods:
 
 All three pods will have the same restrictions: logs enabled, exec restricted to only `curl p1-secret/dataset_key`, `curl p2-secret/secret` and `curl attestation-status/status`.
 
-After Trustee is configured, we will see that if we try to access `p1-secret` with `pod2` or `pod3`, the attestation check will be succesful but the xref:configure-trustee.adoc#trustee-rap[resource access policy] will deny its access.
+After Trustee is configured, we will see that if we try to access `p1-secret` with `pod2` or `pod3`, the attestation check will be successful but the resource access policy will deny its access.
 
 image::resource_access.png[link=self, window=blank]
 
@@ -333,7 +333,7 @@ echo "PCR 8 POD3:" $PCR8_HASH_P3
 
 Now we need to tell Trustee to "return p1-secret to this (pod1) initdata, p2-secret to this other (pod2) initdata, and none of them to any other initdata".
 
-We will use a custom xref:configure-trustee.adoc#trustee-rap[resource access policy] to do so. A default resource policy is already created by the xref:configure-trustee.adoc#trusteeconfig[Trusteeconfig], and it simply allows any pod to access any secret. Therefore we need to extend it with a more complex logic.
+We will use a custom resource access policy to do so. A default resource policy is already created by the Trusteeconfig, and it simply allows any pod to access any secret. Therefore we need to extend it with a more complex logic.
 
 For more information about resource access policies, and how to create stronger ones, look https://confidentialcontainers.org/docs/attestation/policies/#resource-policies[here, window=blank].
 
@@ -345,7 +345,7 @@ oc get configmap trusteeconfig-resource-policy \
   -o jsonpath='{.data.resource-policy\.rego}'
 ----
 
-As you can see, it just checks that the pod to attest has a TEE.
+As you can see, it just checks that the pod being attested has a TEE.
 
 Let's implement a better policy:
 
@@ -637,7 +637,7 @@ oc apply -f pod2.yaml
 oc apply -f pod3.yaml
 ----
 
-Wait that the pod are created.
+Wait for the pods to be created.
 
 [source,sh,role=execute]
 ----

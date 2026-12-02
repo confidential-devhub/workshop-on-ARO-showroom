@@ -4,7 +4,7 @@ This chapter focuses on showing how the trusted cluster is configured. In this s
 
 Therefore please use the **Opsec** tab (first one) when executing the commands as operational security admin.
 
-We will show the main configurations and what their purpose are.
+We will show the main configurations and what their purpose is.
 
 == Set the working directory
 
@@ -16,12 +16,12 @@ export BASE_DIR=$(pwd)
 ----
 
 [#credentials]
-== Log in into the environment
+== Log in to the environment
 
 If you need to use the web UI (not necessary in this workshop):
 
 * Navigate to the {aro_console}[Openshift Console, window=blank]
-* Login as opsec:
+* Log in as opsec:
 ** *Username:* {aro_kube_username}
 ** *Password:* {aro_kube_password}
 
@@ -45,6 +45,6 @@ cert-manager-operator.v1.20.1   cert-manager Operator for Red Hat OpenShift   1.
 trustee-operator.v1.2.1         Red Hat build of Trustee                      1.2.1               trustee-operator.v1.2.0         Succeeded
 ----
 
-As you can see, the main one is the Red Hat build of Trustee, which will be use as remote attester.
+As you can see, the main one is the Red Hat build of Trustee, which will be used as remote attester.
 
 
