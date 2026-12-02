@@ -127,6 +127,47 @@ cat ~/opsec/initdata.toml
 echo ""
 ----
 
+And now extend the reference values:
+
+[source,sh,role=execute]
+----
+initial_pcr=0000000000000000000000000000000000000000000000000000000000000000
+hash=$(sha256sum ~/opsec/initdata.toml | cut -d' ' -f1)
+PCR8_HASH=$(echo -n "$initial_pcr$hash" | xxd -r -p | sha256sum | cut -d' ' -f1)
+echo ""
+echo "PCR 8:" $PCR8_HASH
+
+oc get configmap trusteeconfig-rvps-reference-values \
+  -n trustee-operator-system -o json \
+  | jq --arg p1 "$PCR8_HASH" --arg exp "2030-01-01T00:00:00Z" '
+  .data.reference_value |= (
+    fromjson
+    | reduce ("snp_pcr08") as $k (.;
+        .[$k] = (
+          if has($k) then
+            .[$k] | @base64d | fromjson
+            | .value = (((.value // []) + [$p1]) | unique)
+          else
+            { name: $k, expiration: $exp, value: [$p1] }
+          end
+          | tojson | @base64
+        )
+      )
+    | "{\n" + (to_entries | map("  \(.key | tojson): \(.value | tojson)") | join(",\n")) + "\n}"
+  )
+  | del(.metadata.resourceVersion)
+' \
+| oc replace -f -
+
+echo ""
+
+oc get configmap trusteeconfig-rvps-reference-values \
+  -n trustee-operator-system \
+  -o jsonpath='{.data.reference_value}' \
+| jq 'map_values(@base64d | fromjson)'
+----
+
+
 This tells the CoCo guest components to ask for the signature policy stored under `trustee-image-policy` secret with data `policy`.
 
 == Try an unsigned image

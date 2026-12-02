@@ -297,14 +297,6 @@ Loaded 200000 transactions
 Inspecting credit card transactions:
 ----
 
-[#destroy]
-== Destroy the pod
-
-[source,sh,role=execute]
-----
-oc delete pods/sealed-fraud-detection -n default --wait=false
-----
-
 == Inspect Trustee
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
@@ -324,16 +316,12 @@ oc logs -n trustee-operator-system "$POD_NAME"
 
 [source,texinfo,subs="attributes"]
 ----
-...
-[2025-11-28T18:52:33Z INFO attestation_service] AzTdxVtpm Verifier/endorsement check passed.
-...
-[2025-11-28T18:52:33Z INFO actix_web::middleware::logger] 10.129.2.40 "GET /kbs/v0/resource/default/trustee-image-policy/policy HTTP/1.1" 200 850 "-" "attestation-agent-kbs-client/0.1.0" 0.001260
-
-[2025-11-28T18:52:35Z INFO actix_web::middleware::logger] 10.129.2.40 "GET /kbs/v0/resource/default/conf-devhub-signature/pub-key HTTP/1.1" 200 629 "-" "attestation-agent-kbs-client/0.1.0" 0.001174
-
-[2025-11-28T18:52:52Z INFO actix_web::middleware::logger] 10.128.2.73 "GET /kbs/v0/resource/default/fraud-dataset/dataset_key HTTP/1.1" 200 430 "-" "attestation-agent-kbs-client/0.1.0" 0.001094
-
-...
+2026-12-02T14:32:52.698253Z  INFO attestation_service: Verifier/endorsement check passed. tee=AzSnpVtpm tee_class="cpu"
+2026-12-02T14:32:52.730800Z  INFO actix_web::middleware::logger: 10.128.0.50 "POST /kbs/v0/attest HTTP/1.1" 200 5402 "-" "attestation-agent-kbs-client/0.1.0" 0.034871
+2026-12-02T14:32:52.777102Z  INFO actix_web::middleware::logger: 10.128.0.50 "GET /kbs/v0/resource/default/trustee-image-policy/policy HTTP/1.1" 200 1198 "-" "attestation-agent-kbs-client/0.1.0" 0.001761
+2026-12-02T14:32:53.424023Z  INFO actix_web::middleware::logger: 10.128.0.50 "GET /kbs/v0/resource/default/conf-devhub-signature/pub-key HTTP/1.1" 200 629 "-" "attestation-agent-kbs-client/0.1.0" 0.001513
+2026-12-02T14:33:09.973797Z  INFO actix_web::middleware::logger: 10.128.0.50 "GET /kbs/v0/resource/default/sealed-signing-key/jwk_public HTTP/1.1" 200 665 "-" "attestation-agent-kbs-client/0.1.0" 0.001423
+2026-12-02T14:33:10.017323Z  INFO actix_web::middleware::logger: 10.128.0.50 "GET /kbs/v0/resource/default/fraud-dataset/dataset_key HTTP/1.1" 200 434 "-" "attestation-agent-kbs-client/0.1.0" 0.001384
 ----
 
 === Attack: pull the memory-loaded secret
@@ -383,4 +371,12 @@ TARGET                                                     SOURCE FSTYPE OPTIONS
 
 Ւv�i��8��Q@����9��mj��6 ~EC�
 L_
+----
+
+[#destroy]
+== Destroy the pod
+
+[source,sh,role=execute]
+----
+oc delete pods/sealed-fraud-detection -n default --wait=false
 ----
