@@ -27,7 +27,7 @@ A sealed secret is an Openshift Secret added into the untrusted cluster that doe
 Once the CoCo pod starts, this secret is inspected by the internal CoCo components, and the corresponding attestation and secret retrieval is automatically initiated with Trustee.
 If attestation is successful, it means our CoCo environment is pristine and has not been tampered with, so the content of this "pointer" secret will be replaced with the actual secret **inside the confidential container only**.
 
-TODO: sealed secret flow
+image::sealed_flow.png[link=self, window=blank]
 
 The advantage of this approach is that:
 

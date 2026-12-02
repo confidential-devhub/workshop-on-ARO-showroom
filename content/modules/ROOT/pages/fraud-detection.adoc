@@ -20,7 +20,7 @@ The difference here is mainly that the jupyter notebook has two sealed secrets a
 . The container uses the received key to decrypt the credit card datasets in memory.
 . The (now-decrypted) private data is fed into the public model for processing, all within the protected container.
 
-TODO: flow image
+image::fraud_flow.png[link=self, window=blank]
 
 == CoCo-specific implementation steps
 

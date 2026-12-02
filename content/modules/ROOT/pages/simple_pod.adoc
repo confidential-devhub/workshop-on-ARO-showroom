@@ -132,7 +132,7 @@ Look at the various VMs. You will see there are:
 * 1 _bastion-{guid}_ VM, used internally by the workshop infrastructure. The console on the right is actually connected to this VM, and all commands are being performed from here.
 * 1 **podvm-sample-fraud-detection-<random chars>**. This is where the `sample-fraud-detection` pod is actually running! Note also how the instance type under `Size` column at the right side is not the same as the other VMs. It is `Standard_DC2as_v5`. Looking at the https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/dcasv5-series[DCas Azure docs, window=blank] we can also confirm that this instance type is using confidential hardware.
 
-TODO: image from azure docs
+image::azure.png[link=self, window=blank]
 
 [#pod-restrictions]
 == Check pod restrictions

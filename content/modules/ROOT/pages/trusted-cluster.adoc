@@ -20,8 +20,7 @@ If you need to use the web UI (not necessary in this workshop):
 
 Because everything is already pre-configured, all we can check now in the trusted cluster are the installed operators:
 
-TODO: image of RHBOT
-
+image::trusted.png[link=self, window=blank]
 
 [source,sh,role=execute]
 ----

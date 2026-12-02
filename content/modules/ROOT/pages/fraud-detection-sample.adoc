@@ -41,4 +41,5 @@ This is the sequence of operations that happen inside the container:
 . The container tries to download a dataset from a remote storage (Azure).
 . Once the transactions data is downloaded and loaded into memory, the model inspects one by one each transaction and prints the likelihood of a fraud.
 
-TODO: image fraud-detection
+image::fraud-high.png[link=self, window=blank]
+

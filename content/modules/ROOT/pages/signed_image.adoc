@@ -27,7 +27,7 @@ In order to use it, there are three components to set up:
 
 The flow is the following: when attestation begins, the CoCo CVM components that will run the CoCo pod ask the Trustee "can you give me this image signature verification policy?". The Trustee operator performs attestation (ensuring therefore that this request is valid), and if successful sends the policy back. The CVM components will then analyze the policy, check whether the running image is expected to be signed or not, and if so ask the Trustee for the public key to prove that the image has been signed by an entity we trust. In this way, we are sure that only trusted and authenticated container images are deployed in your environment.
 
-TODO: image signature policy
+image::image_signature.png[link=self, window=blank]
 
 In this workshop, the opsec persona has a policy that:
 
