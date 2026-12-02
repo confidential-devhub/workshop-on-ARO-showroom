@@ -344,7 +344,7 @@ The output will be something like this:
 
 [source,texinfo,subs="attributes"]
 ----
-03c9c231-6f69-4879-ab98-a1514a937245
+f886175a-7b5d-4d94-9f98-67b27608009a
 ----
 
 Now, knowing this, let's log into the worker node and dump the secret by inspecting `\var\lib\kubelet`:
@@ -361,16 +361,15 @@ oc debug -t $WORKER_NAME -n malicious -- \
   " 2>/dev/null
 ----
 
-This is the expected output. Notice how the secret is loaded in the cluster memory (`tmpfs`), proving our point that it is easily accessible even by a memory dump, but even without trying that we can see how a simple access to the worker node lets us read it in plaintext!
+This is the expected output. Notice how also this time the OCP secret is loaded in memory (`tmpfs`), but if we inspect it we only see the "pointer" of the sealed secret, not its actual content, as the replacement is done inside the CoCo pod!
 
 [source,texinfo,subs="attributes"]
 ----
 TARGET                                                     SOURCE FSTYPE OPTIONS
-/var/lib/kubelet/pods/03c9c231-6f69-4879-ab98-a1514a937245/volumes/kubernetes.io~secret/decryption-key
+/var/lib/kubelet/pods/f886175a-7b5d-4d94-9f98-67b27608009a/volumes/kubernetes.io~secret/decryption-key
                                                            tmpfs  tmpfs  rw,rela
 
-Ւv�i��8��Q@����9��mj��6 ~EC�
-L_
+sealed.eyJiNjQiOnRydWUsImFsZyI6IkVTMjU2Iiwia2lkIjoia2JzOi8vL2RlZmF1bHQvc2VhbGVkLXNpZ25pbmcta2V5L2p3a19wdWJsaWMifQ.eyJ2ZXJzaW9uIjoiMC4xLjAiLCJ0eXBlIjoidmF1bHQiLCJuYW1lIjoia2JzOi8vL2RlZmF1bHQvZnJhdWQtZGF0YXNldC9kYXRhc2V0X2tleSIsInByb3ZpZGVyIjoia2JzIiwicHJvdmlkZXJfc2V0dGluZ3MiOnt9LCJhbm5vdGF0aW9ucyI6e319.ChuxTJoFftMY4TdPEkc82dMtEfpHbJIe8GAttGVMNjph_eR481mKKxdnkehT0VVcc90CrXofPBuI-zNeSPOZHA
 ----
 
 [#destroy]

@@ -19,7 +19,13 @@ The yaml carries the `io.katacontainers.config.hypervisor.cc_init_data` annotati
 curl -fsSL -o notebook.yaml \
   https://raw.githubusercontent.com/confidential-devhub/workshop-on-ARO-showroom/refs/heads/azure/helpers/fraud-encrypted-datasets/notebook.yaml
 
-sed "s|\$CUSTOM_INITDATA_B64|$CUSTOM_INITDATA_B64|" notebook.yaml | oc apply -f -
+sed -i "s|\$CUSTOM_INITDATA_B64|$CUSTOM_INITDATA_B64|" notebook.yaml
+
+echo ""
+cat notebook.yaml
+echo ""
+
+oc apply -f notebook.yaml
 ----
 
 Wait for the pod to be created.
@@ -38,11 +44,4 @@ echo ""
 
 echo "Click on the following URL to open the notebook in a new tab:"
 echo "https://${FD_ROUTE}"
-----
-
-== Delete the notebook
-
-[source,sh,role=execute]
-----
-oc delete pods/fraud-encrypted-datasets -n fraud-detection --wait=false
 ----

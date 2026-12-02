@@ -117,7 +117,6 @@ KEY_SECRET=$(podman run --root /var/lib/coco-podman --security-opt label=disable
   vault --resource-uri kbs:///default/${FD_SECRET_NAME}/dataset_key --provider kbs | grep -v "Warning")
 
 # namespace here is fraud-detection!
-oc create namespace fraud-detection 2> /dev/null # skip if already present
 oc create secret generic sealed-azure-sas --from-literal=azure-sas=$AZ_SECRET -n fraud-detection
 oc create secret generic sealed-dataset-key --from-literal=key=$KEY_SECRET -n fraud-detection
 ----
