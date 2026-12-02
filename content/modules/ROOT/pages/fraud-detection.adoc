@@ -99,8 +99,8 @@ SIGNING_SECRET_NAME=sealed-signing-key
 SIGNING_SECRET_FILE=jwk_public
 
 AZURE_SAS_SECRET_NAME=fraud-azure-sas
-AZ_SECRET=$(podman run --root /podvm --security-opt label=disable \
-  -v $BASE_DIR/sealed-secrets/sealed-signing-private.json:/signing-key.json:Z \
+AZ_SECRET=$(podman run --root /var/lib/coco-podman --security-opt label=disable \
+  -v $HOME/opsec/sealed-secrets/sealed-signing-private.json:/signing-key.json:Z \
   -i quay.io/openshift_sandboxed_containers/coco-tools:0.5.2-rc1 \
   secret seal \
   --signing-kid kbs:///default/$SIGNING_SECRET_NAME/$SIGNING_SECRET_FILE \
@@ -108,8 +108,8 @@ AZ_SECRET=$(podman run --root /podvm --security-opt label=disable \
   vault --resource-uri kbs:///default/${AZURE_SAS_SECRET_NAME}/azure-sas --provider kbs | grep -v "Warning")
 
 FD_SECRET_NAME=fraud-dataset
-KEY_SECRET=$(podman run --root /podvm --security-opt label=disable \
-  -v $BASE_DIR/sealed-secrets/sealed-signing-private.json:/signing-key.json:Z \
+KEY_SECRET=$(podman run --root /var/lib/coco-podman --security-opt label=disable \
+  -v $HOME/opsec/sealed-secrets/sealed-signing-private.json:/signing-key.json:Z \
   -i quay.io/openshift_sandboxed_containers/coco-tools:0.5.2-rc1 \
   secret seal \
   --signing-kid kbs:///default/$SIGNING_SECRET_NAME/$SIGNING_SECRET_FILE \

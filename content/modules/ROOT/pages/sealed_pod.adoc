@@ -117,12 +117,12 @@ cd sealed-secrets
 
 JWS_KID=sealed-signing
 
-podman run --root /podvm --security-opt label=disable \
-  -v sealed-secrets:/output:Z \
+podman run --root /var/lib/coco-podman --security-opt label=disable \
+  -v .:/output:Z \
   -i quay.io/openshift_sandboxed_containers/coco-tools:0.5.2-rc1 \
   secret keygen \
   --kid $JWS_KID \
-  --output-dir /output"
+  --output-dir /output
 
 SIGNING_SECRET_NAME=sealed-signing-key
 SIGNING_SECRET_FILE=jwk_public
@@ -161,8 +161,8 @@ KEY_NAME=dataset_key
 SIGNING_SECRET_NAME=sealed-signing-key
 SIGNING_SECRET_FILE=jwk_public
 
-POINTER=$(podman run --root /podvm --security-opt label=disable \
-  -v $BASE_DIR/sealed-secrets/sealed-signing-private.json:/signing-key.json:Z \
+POINTER=$(podman run --root /var/lib/coco-podman --security-opt label=disable \
+  -v $HOME/opsec/sealed-secrets/sealed-signing-private.json:/signing-key.json:Z \
   -i quay.io/openshift_sandboxed_containers/coco-tools:0.5.2-rc1 \
   secret seal \
   --signing-kid kbs:///default/$SIGNING_SECRET_NAME/$SIGNING_SECRET_FILE \

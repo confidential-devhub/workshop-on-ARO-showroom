@@ -98,7 +98,7 @@ echo "$CUSTOM_INITDATA" > custom-initdata.toml
 CUSTOM_INITDATA_B64=$(cat custom-initdata.toml | gzip | base64 -w0)
 echo ""
 echo "$CUSTOM_INITDATA_B64"
-echo "$CUSTOM_INITDATA_B64" > $BASE_DIR/custom-initdata-b64.toml
+echo "$CUSTOM_INITDATA_B64" > $HOME/custom-initdata-b64.toml
 
 initial_pcr=0000000000000000000000000000000000000000000000000000000000000000
 hash=$(sha256sum custom-initdata.toml | cut -d' ' -f1)
@@ -119,20 +119,21 @@ In order to do so, all we need to do is to add the new PCR8 to the reference val
 ----
 oc get configmap trusteeconfig-rvps-reference-values \
   -n trustee-operator-system -o json \
-| jq --arg p1 "$PCR8_HASH_CI" '
+  | jq --arg p1 "$PCR8_HASH" --arg exp "2030-01-01T00:00:00Z" '
   .data.reference_value |= (
     fromjson
-    | with_entries(
-        if (.key | test("^(snp|tdx)_pcr08$"))
-        then .value |= (
-          @base64d | fromjson
-          | .value += [$p1]
+    | reduce ("snp_pcr08") as $k (.;
+        .[$k] = (
+          if has($k) then
+            .[$k] | @base64d | fromjson
+            | .value = (((.value // []) + [$p1]) | unique)
+          else
+            { name: $k, expiration: $exp, value: [$p1] }
+          end
           | tojson | @base64
         )
-        else .
-        end
       )
-    | tojson
+    | "{\n" + (to_entries | map("  \(.key | tojson): \(.value | tojson)") | join(",\n")) + "\n}"
   )
   | del(.metadata.resourceVersion)
 ' \
@@ -170,7 +171,7 @@ To keep things as simple as possible, we will use the xref:simple_pod.adoc[CoCo 
 [source,sh,role=execute]
 ----
 # simulate Opsec -> developer handover of initdata
-CUSTOM_INITDATA_B64=$(cat $BASE_DIR/custom-initdata-b64.toml)
+CUSTOM_INITDATA_B64=$(cat $HOME/custom-initdata-b64.toml)
 ----
 
 [source,sh,role=execute]
