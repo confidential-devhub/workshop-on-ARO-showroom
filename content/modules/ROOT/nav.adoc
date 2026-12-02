@@ -13,6 +13,7 @@
 ** xref:fraud-detection.adoc[Fraud-detection in a notebook]
 *** xref:fd-jupyter.adoc[Deploy via Jupyter notebook]
 *** xref:fd-run.adoc[Run the notebook]
+** TODO TBD: Trustee console plugin
 
 ** Additional examples
 *** xref:curl_pod.adoc[Attestation: initContainer]
