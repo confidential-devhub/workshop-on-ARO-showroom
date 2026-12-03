@@ -13,12 +13,12 @@
 
 * xref:conclusion.adoc[Conclusion and what's next]
 
-** Additional examples
-*** xref:fraud-detection.adoc[Fraud-detection in a notebook]
-**** xref:fd-jupyter.adoc[Deploy via Jupyter notebook]
-**** xref:fd-run.adoc[Run the notebook]
-*** xref:restrict-trustee.adoc[Restrict resource access in Trustee]
-*** TODO TBD: Trustee console plugin
+* Additional examples
+** xref:fraud-detection.adoc[Fraud-detection in a notebook]
+*** xref:fd-jupyter.adoc[Deploy via Jupyter notebook]
+*** xref:fd-run.adoc[Run the notebook]
+** xref:restrict-trustee.adoc[Restrict resource access in Trustee]
+** Trustee console plugin
 
 * xref:index-theory.adoc[Theory]
 ** xref:osc.adoc[Confidential containers: Openshift sandboxed containers operator]
