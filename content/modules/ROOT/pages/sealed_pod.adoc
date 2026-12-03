@@ -170,7 +170,21 @@ POINTER=$(podman run --root /var/lib/coco-podman --security-opt label=disable \
   vault --resource-uri kbs:///default/${SECRET_NAME}/${KEY_NAME} --provider kbs | grep -v "Warning")
 
 echo $POINTER
+echo ""
+
+# Print the content of the pointer
+echo "$POINTER" | cut -d. -f2,3 | tr '.' '\n' | while read -r part; do
+  part=$(printf '%s' "$part" | tr '_-' '/+')
+  case $((${#part} % 4)) in
+    2) part="${part}==" ;;
+    3) part="${part}=" ;;
+  esac
+  printf '%s' "$part" | base64 -d
+  echo
+done
 ----
+
+Notice how all this pointer is holding are the relative addresses within Trustee (`kbs://`) to find where the sealed secret signature and the actual secret content are.
 
 We can add this "pointer" to the CoCo container in multiple ways, either as secret/configmap, or as env variable. Since the application runs in the `default` namespace of the **untrusted** cluster, let's add the secret there.
 
