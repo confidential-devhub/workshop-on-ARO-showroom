@@ -10,19 +10,16 @@
 ** xref:custom_initdata_simple.adoc[Initdata and attestation]
 ** xref:signed_image.adoc[Image signature verification]
 ** xref:sealed_pod.adoc[Sealed secrets]
-** xref:fraud-detection.adoc[Fraud-detection in a notebook]
-*** xref:fd-jupyter.adoc[Deploy via Jupyter notebook]
-*** xref:fd-run.adoc[Run the notebook]
-** TODO TBD: Trustee console plugin
+
+* xref:conclusion.adoc[Conclusion and what's next]
 
 ** Additional examples
-*** xref:curl_pod.adoc[Attestation: initContainer]
-*** xref:cococtl.adoc[Deploy with cococtl]
+*** xref:fraud-detection.adoc[Fraud-detection in a notebook]
+**** xref:fd-jupyter.adoc[Deploy via Jupyter notebook]
+**** xref:fd-run.adoc[Run the notebook]
 *** xref:restrict-trustee.adoc[Restrict resource access in Trustee]
-
+*** TODO TBD: Trustee console plugin
 
 * xref:index-theory.adoc[Theory]
 ** xref:osc.adoc[Confidential containers: Openshift sandboxed containers operator]
 ** xref:trustee.adoc[Remote attester: the Trustee]
-
-* xref:conclusion.adoc[Conclusion and what's next]

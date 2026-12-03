@@ -207,15 +207,9 @@ What this initdata does is:
 * Set the Trustee URL and certificate, so the CoCo guest components know where to perform attestation
 * Set the `policy.rego` file, to point which kata API call the container is allowed to perform. These involve exposing logs and restrict/block exec.
 
-
 In order to securely allow the user to manually perform some commands, we restrict the `exec` commands to only allow the secret fetching, and nothing else. `allowed_commands` defines the only commands allowed to be exec'ed into the CoCo pod.
 
 What the above means is that the defined commands to `curl attestation-status/status` and `uname -r` will work, but **any** other command will fail. Even `oc exec -it pods/your_pod -- curl http://127.0.0.1:8006/cdh/resource/default/attestation-status/status2` will not work.
-
-[IMPORTANT]
-====
-In general, using custom initdata is the preferred and safer way to define initdata, rather than having a generic single policy for all pods. In this workshop we are using a generic one to simplify the user experience.
-====
 
 [#trustee-pr]
 === A note on `policy.rego`
@@ -305,6 +299,18 @@ CUSTOM_INITDATA_B64=$(cat ~/opsec/initdata.toml | gzip | base64 -w0)
 
 [source,sh,role=execute]
 ----
+### dataset decryption key - application requires it
+curl -L https://people.redhat.com/eesposit/fd-workshop-key.bin -o fd.bin
+FD_SECRET_NAME=fraud-dataset
+oc create secret generic $FD_SECRET_NAME \
+  --from-file dataset_key=fd.bin \
+  -n default
+# remove the key
+rm -rf fd.bin
+----
+
+[source,sh,role=execute]
+----
 cat > relaxed-fd.yaml << EOF
 apiVersion: v1
 kind: Pod
@@ -318,6 +324,9 @@ spec:
   containers:
     - name: fraud-detection
       image: quay.io/confidential-devhub/signed/fraud-detection:latest
+      env:
+        - name: DECRYPTION_KEY_PATH
+          value: /sample/decryption/dataset_key
       securityContext:
         privileged: false
         allowPrivilegeEscalation: false
@@ -328,6 +337,13 @@ spec:
             - ALL
         seccompProfile:
           type: RuntimeDefault
+      volumeMounts:
+          - name: decryption-key
+            mountPath: "/sample/decryption"
+  volumes:
+    - name: decryption-key
+      secret:
+        secretName: fraud-dataset
 EOF
 
 echo ""

@@ -2,9 +2,7 @@
 
 **Congratulations!**
 
-Now you have successfully learned how to run **Confidential Containers on ARO**!
-
-If you have any question or are interested to know more about OSC, Trustee or CoCo, please feel free to ping us on `#forum-sandboxed-containers` on the Slack Red Hat workspace!
+Now you have successfully learned how to run **Confidential Containers on Azure**!
 
 If you are interested on more demos/POCs that are in progress, here are some interesting blogposts:
 
