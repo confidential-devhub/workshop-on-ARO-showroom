@@ -63,6 +63,7 @@ You can assume that **everything running in the trustee-operator-system namespac
 image::setup.png[link=self, window=blank]
 
 In order to simulate this, we restricted the user privileges so that:
+
 * The *cluster admin* called `admin` cannot access the `trustee-operator-system` namespace (Where Trustee runs)
 * The *operational security* persona called `opsec` can only access the `trustee-operator-system` namespace
 * The *application developer* called `devel` can only access the `default` and `fraud-detection` namespaces
