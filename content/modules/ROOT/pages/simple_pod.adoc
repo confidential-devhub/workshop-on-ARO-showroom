@@ -174,7 +174,7 @@ The answer to this question lies in the *attestation* mechanism. Attesting means
 
 * How are we protecting the dataset decryption key?
 
-Currently this key is loaded as a Secret into the container. Which means the even if the Secret is not available to the admin via RBAC/vault, it is still loaded as plain text in the OCP worker node when it is attached to the container. Which means a malicious admin or whoever has access to the infrastructure can see it!
+Currently this key is loaded as a Secret into the container. Which means the even if the Secret is not available to the admin via various traditional OCP/infra restrictions, it is still loaded as plain text in the OCP worker node when it is attached to the container. Therefore a malicious admin or whoever has access to the infrastructure can see it!
 
 === Attack: pull the memory-loaded secret
 
@@ -183,6 +183,16 @@ pass:[<span style="color: red;"><b>PERSONA:</b></span>] Admin
 NOTE: Remember to use the `Admin` (xref:index.adoc#panels[third tab]) user to perform these steps!
 
 Let's prove the second point: we will simulate the admin user logging inside the worker node and dumping the Secret volume attached to the running `sample-fraud-detection` pod.
+
+[NOTE]
+---
+There are multiple ways an attacker can see this secret, depending on the access privilege obtained:
+
+. By simply looking at the Secret in the targeted namespace.
+. By accessing the worker node and reading the secret stored in the disk (if not encrypted).
+. By accessing the worker node and inspecting `\var\lib\kubelet`, where Secret is mounted as a volume for the container. This is what we are going to execute now.
+. By memory dumping the whole container memory, either with a privileged pod or from the worker node/infrastructure host. This is even more fun to execute, but because a peer-pod runs outside the worker, we would need access to the host infrastructure of Azure to perform this, which is impossible.
+---
 
 First, let's get the pod id of our victim:
 
