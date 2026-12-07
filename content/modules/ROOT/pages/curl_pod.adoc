@@ -3,7 +3,7 @@
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer & Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform developer steps, and the `opsec` user to perform the operational security expert steps!
+NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) user to perform developer steps, and the `opsec` user to perform the operational security expert steps!
 endif::[]
 
 In this example, we will improve the xref:simple_pod.adoc[sample-fraud-detection] pod to also perform attestation.
@@ -33,7 +33,7 @@ In this case, the application is told to fetch a key using the `DECRYPTION_KEY_P
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[main window, upper tab]) user to perform these steps!
+NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform these steps!
 endif::[]
 
 Let's add the decryption key into the Trustee. Here we are in the **trusted** cluster. As the encrypted dataset was already pre-uploaded and shared with you, we need to download the original key.
@@ -80,7 +80,7 @@ oc rollout restart deployment/trustee-deployment -n trustee-operator-system
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform these steps!
+NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) user to perform these steps!
 endif::[]
 
 Let's now run the `decryption-fraud-detection` application in the untrusted cluster.
@@ -228,7 +228,7 @@ oc delete pods/decryption-fraud-detection -n default --wait=false
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[main window, upper tab]) user to perform these steps!
+NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform these steps!
 endif::[]
 
 It is also possible to inspect Trustee logs to understand how the process worked when the init container run.

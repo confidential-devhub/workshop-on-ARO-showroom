@@ -3,7 +3,7 @@
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer & Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform developer steps, and the `opsec` user to perform the operational security expert steps!
+NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) user to perform developer steps, and the `opsec` user to perform the operational security expert steps!
 endif::[]
 
 Having such restrictive initdata policy is secure, but it's a bit inconvinient in some use cases.
@@ -20,7 +20,7 @@ In general, using custom initdata is the preferred and safer way to define initd
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[main window, upper tab]) user to perform these steps!
+NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform these steps!
 endif::[]
 
 == A recap on initdata
@@ -160,7 +160,7 @@ oc rollout restart deployment/trustee-deployment -n trustee-operator-system
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform these steps!
+NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) user to perform these steps!
 endif::[]
 
 Once that Trustee is set up, we can inject our custom initdata and see the pod running with a slightly relaxed but still secure policy.

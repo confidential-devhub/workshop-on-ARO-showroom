@@ -3,7 +3,7 @@
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert & Application developer
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) and `opsec` (xref:index.adoc#panels[main window, upper tab]) user to perform these steps!
+NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) and `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform these steps!
 endif::[]
 
 In the previous examples, we manually added `runtimeClassName: kata-remote`, initdata annotations, and sidecar containers to our pod specs. While this works, it requires knowledge of CoCo internals and is error-prone.
@@ -35,7 +35,7 @@ cococtl --version
 == Initialize cococtl
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[main window, upper tab]) user to perform these steps!
+NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform these steps!
 endif::[]
 
 Before transforming any pod manifest, `cococtl` needs to be initialized with the Trustee and runtime configuration. This tells `cococtl` where Trustee lives, which runtime class to use, and whether to enable sidecar mode.
@@ -108,7 +108,7 @@ This creates a local configuration (`~/.kube/coco-config.toml`) that `cococtl` w
 == Create the application manifest
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform these steps!
+NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) user to perform these steps!
 endif::[]
 
 Let's create a simple HTTP server pod that reads a secret from a Kubernetes Secret. This is a standard pod spec with no CoCo-specific configuration:
@@ -331,7 +331,7 @@ app-trustee-secrets.yaml
 === Add the secrets into Trustee
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[main window, upper tab]) user to perform these steps!
+NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform these steps!
 endif::[]
 
 The generated `app-coco.yaml` manifest will have custom initdata. Let's add it into the PCR8 of the Trustee reference values.
@@ -421,7 +421,7 @@ oc get kbsconfig trusteeconfig-kbs-config -n trustee-operator-system -o json \
 === Deploy the CoCo pod
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform these steps!
+NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) user to perform these steps!
 endif::[]
 
 Let's now apply the rest of the generated files in the developer namespace, `default`:

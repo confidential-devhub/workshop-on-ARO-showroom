@@ -39,7 +39,7 @@ There are three main changes added to the podspec:
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[main window, upper tab]) user to perform these steps!
+NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform these steps!
 endif::[]
 
 Let's add the application secrets (decryption key and azure credentials) into the Trustee. Here we are in the **trusted** cluster.
@@ -91,7 +91,7 @@ You should see a `fraud-azure-sas` and `fraud-dataset` secret in the KbsConfig.
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform these steps!
+NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) user to perform these steps!
 endif::[]
 
 Before creating sealed secrets, ensure the signing key has been xref:sealed_pod.adoc#sealed-signing-key[generated and uploaded to Trustee].

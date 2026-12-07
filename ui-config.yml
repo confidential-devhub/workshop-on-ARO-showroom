@@ -6,11 +6,11 @@ view_switcher:
   enabled: true
   default_mode: split
 tabs:
-  - name: Terminal - opsec
+  - name: Opsec
     url: '${opsec_url}'
-  - name: Terminal - devel
+  - name: Devel
     url: '${devel_url}'
-  - name: Terminal - admin
+  - name: Admin
     url: '${admin_url}'
   - name: OpenShift Console
     url: '${openshift_console_url}'

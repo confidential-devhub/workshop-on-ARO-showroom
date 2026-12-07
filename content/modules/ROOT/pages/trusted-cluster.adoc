@@ -19,8 +19,8 @@ If you need to use the web UI (not necessary in this workshop):
 
 * Navigate to the {aro_console}[Openshift Console, window=blank]
 * Login as opsec:
-** *Username:* {aro_kube_username}
-** *Password:* {aro_kube_password}
+** *Username:* {coco_opsec_user}
+** *Password:* {coco_opsec_password}
 endif::[]
 
 ifeval::["{azure_resource_group}" == "insert_your_rg_here"]

@@ -3,7 +3,7 @@
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform these steps!
+NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) user to perform these steps!
 endif::[]
 
 In this example, we will show:
@@ -178,7 +178,7 @@ Let's recap the flow:
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[main window, upper tab]) user to perform these steps!
+NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform these steps!
 endif::[]
 
 When a confidential container starts, its component internally look at the configured initdata and see that for the image, it has to get the following policy from Trustee:
@@ -248,7 +248,7 @@ So what happens when an image from `quay.io/confidential-devhub/signed` is not s
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform these steps!
+NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) user to perform these steps!
 endif::[]
 
 Let's find out! Let's run the following:
@@ -330,7 +330,7 @@ In general, feel free to try any unsigned image, or signed with a different key 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[main window, upper tab]) user to perform these steps!
+NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform these steps!
 endif::[]
 
 We can inspect Trustee and see in the logs how the CoCo pod fetched the image policy and the public key assigned to `quay.io/confidential-devhub/signed`, but because the internal signature check did not pass, the pod didn't ask for any secret.

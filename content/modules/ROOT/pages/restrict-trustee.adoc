@@ -3,7 +3,7 @@
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer & Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform developer steps, and the `opsec` user to perform the operational security expert steps!
+NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) user to perform developer steps, and the `opsec` user to perform the operational security expert steps!
 endif::[]
 
 So far, for semplicity we always allowed all pods to be able to access the same Trustee resources.
@@ -33,7 +33,7 @@ Note that for this example, the actual workload is not really important, therefo
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[main window, upper tab]) user to perform these steps!
+NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform these steps!
 endif::[]
 
 == Before we start
@@ -507,7 +507,7 @@ oc rollout restart deployment/trustee-deployment -n trustee-operator-system
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform these steps!
+NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) user to perform these steps!
 endif::[]
 
 We will run 3 pods: `pod1`, `pod2` and a `pod3` that should not be allowed to access any of the two secrets. Again, the image is the usual fraud-detection, even though we don't really care about the workload now.
@@ -675,7 +675,7 @@ rpc status: Status { code: INTERNAL, message: "[CDH] [ERROR]: Get Resource faile
 +
 In the Trustee logs, the policy deny error is visible:
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[main window, upper tab]) user to perform these steps!
+NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform these steps!
 endif::[]
 +
 [source,sh,role=execute]

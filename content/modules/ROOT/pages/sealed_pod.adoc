@@ -51,7 +51,7 @@ In case you didn't do it xref:curl_pod.adoc#load-key-trustee[before], download t
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[main window, upper tab]) user to perform this step!
+NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform this step!
 endif::[]
 
 As we saw, a sealed secret stored in the untrusted cluster is just a "pointer" to the real secret in Trustee. Because this pointer lives in the untrusted cluster, an attacker with cluster access could replace it with a different pointer — for example, one that redirects the application to fetch a different Trustee secret, or a secret from a malicious KBS endpoint entirely.
@@ -136,7 +136,7 @@ endif::[]
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[main window, lower tab]) user to perform these steps!
+NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) user to perform these steps!
 endif::[]
 
 In order to create a sealed secret, we need to create this special secret into the untrusted cluster, in the namespace where the application will run.
@@ -314,7 +314,7 @@ oc delete pods/sealed-fraud-detection -n default --wait=false
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[main window, upper tab]) user to perform these steps!
+NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform these steps!
 endif::[]
 
 
