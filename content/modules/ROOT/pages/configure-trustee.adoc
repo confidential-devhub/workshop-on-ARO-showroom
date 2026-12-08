@@ -544,7 +544,7 @@ podman run \
   -v /podvm:/workdir:Z \
   -w /workdir \
   -v ./cluster-pull-secret.json:/pull-secret.json:Z \
-  -v $BASE_DIR/trustee/initdata.toml:/initdata.toml:Z \
+  -v $BASE_DIR/opsec/initdata.toml:/initdata.toml:Z \
   -e REGISTRY_AUTH_FILE=/pull-secret.json \
   quay.io/openshift_sandboxed_containers/coco-tools:0.5.2-rc1 \
     veritas \
@@ -562,7 +562,7 @@ ifeval::["{azure_resource_group}" == "insert_your_rg_here"]
 Define where your initdata is:
 [source,sh,role=execute]
 ----
-INITDATAFILE=$BASE_DIR/trustee/initdata.toml
+INITDATAFILE=$BASE_DIR/opsec/initdata.toml
 ----
 
 [source,sh,role=execute]

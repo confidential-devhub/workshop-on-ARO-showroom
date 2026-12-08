@@ -23,7 +23,7 @@ if ! command -v skopeo >/dev/null 2>&1; then
   exit 1
 fi
 
-INITDATA_PATH=${INITDATA_PATH:-"$HOME/trustee/initdata.toml"}
+INITDATA_PATH=${INITDATA_PATH:-"$HOME/opsec/initdata.toml"}
 # Expand ~ to $HOME (handles ~/path)
 INITDATA_PATH="${INITDATA_PATH/#\~/$HOME}"
 # Resolve to absolute path
