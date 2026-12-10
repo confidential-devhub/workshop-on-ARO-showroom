@@ -21,8 +21,6 @@ export OSC_ENV="rhdp"
 ----
 
 Note that the CoCo CVM root disk size is set to `20`. Refer xref:configure-osc.adoc#pp-cm[here (`ROOT_VOLUME_SIZE`)] to change it. Minimum has to be `6`. Remember that after the change you need to xref:configure-osc.adoc#pp-restart[restart the OSC daemonset].
-
-If you are following this guide in an Azure/ARO environment deployed **outside** the RH demo environment, and your cluster version is older than `4.18.30`, you are expected to upgrade to `4.18.30+` **before** installing OSC.
 ====
 
 Now that the OSC operator is installed, we need to set it up.
