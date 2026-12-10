@@ -359,8 +359,7 @@ podman run \
     --tee snp \
     --authfile /pull-secret.json \
     --initdata /initdata.toml \
-    --rekor-url rekor-server-sigstore-rekor-prod.apps.rosa.appsrep11ue1.tgem.p3.openshiftapps.com \
-    --rekor-pub-key-url https://rekor-server-sigstore-rekor-prod.apps.rosa.appsrep11ue1.tgem.p3.openshiftapps.com/api/v1/log/publicKey
+    --skip-tlog
 
 cat $PODDIR/rvps-reference-values.yaml
 oc apply -f $PODDIR/rvps-reference-values.yaml
