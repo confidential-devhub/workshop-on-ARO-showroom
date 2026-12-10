@@ -322,10 +322,11 @@ PODDIR=podvm
 PROOTF=""
 
 if [[ $TRUSTEE_ENV == "rhdp" ]]; then
-  PODDIR="/${PODDIR}"
+  # The bastion home LV is only 960MB, too small for the coco-tools image.
+  # /var/lib/coco-podman lives on the dedicated 10GB /var LV and is created
+  # (owned by the student) during provisioning.
+  PODDIR="/var/lib/coco-podman"
   PROOTF="--root $PODDIR"
-  # sudo mkdir -p $PODDIR
-  # sudo chown azure:azure $PODDIR
 else
   mkdir -p $PODDIR
 fi

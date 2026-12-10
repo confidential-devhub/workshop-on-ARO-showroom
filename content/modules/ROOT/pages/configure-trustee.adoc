@@ -536,12 +536,12 @@ oc get -n openshift-config secret/pull-secret -o json \
 | base64 -d \
 | jq '.' > cluster-pull-secret.json
 
-# On the ARO workshop, we don't have enough space for podman.
-# Use /podvm as podman root
+# The bastion home LV is only 960MB: use the dedicated podman storage root
+# on the 10GB /var LV, created during provisioning.
 podman run \
-  --root /podvm  \
+  --root /var/lib/coco-podman \
   --security-opt label=disable \
-  -v /podvm:/workdir:Z \
+  -v /var/lib/coco-podman:/workdir:Z \
   -w /workdir \
   -v ./cluster-pull-secret.json:/pull-secret.json:Z \
   -v $BASE_DIR/opsec/initdata.toml:/initdata.toml:Z \
@@ -607,13 +607,13 @@ INFO: Written rvps-reference-values.yaml
 
 // RHDP workshop
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-The reference values configmap is generated in `/podvm/rvps-reference-values.yaml`.
+The reference values configmap is generated in `/var/lib/coco-podman/rvps-reference-values.yaml`.
 
 Let's now update the ConfigMap.
 
 [source,sh,role=execute]
 ----
-oc apply -f /podvm/rvps-reference-values.yaml
+oc apply -f /var/lib/coco-podman/rvps-reference-values.yaml
 ----
 endif::[]
 
