@@ -14,8 +14,16 @@ echo "RPM_URL: $RPM_URL"
 echo "GDRIVE_ID: $GDRIVE_ID"
 
 NODE_NAME=$(oc get nodes -l workerType=kataWorker -o jsonpath='{.items[0].metadata.name}')
-DEBUG_POD_NAMESPACE=default
+# The debug pod uses the namespace's default service account, which needs
+# the privileged SCC. malicious is the admin-only workshop namespace (the
+# devel persona cannot create pods there).
+DEBUG_POD_NAMESPACE=${DEBUG_POD_NAMESPACE:-malicious}
 RPM_PATH=/tmp/kata-containers.rpm
+
+if ! oc get namespace "$DEBUG_POD_NAMESPACE" &>/dev/null; then
+    oc create namespace "$DEBUG_POD_NAMESPACE" >/dev/null
+fi
+oc adm policy add-scc-to-user privileged -z default -n "$DEBUG_POD_NAMESPACE" >/dev/null 2>&1 || true
 
 if ! oc get runtimeclass kata-remote &> /dev/null; then
     echo "ERROR: RuntimeClass 'kata-remote' not found. Did you install the KataConfig CR?" >&2
