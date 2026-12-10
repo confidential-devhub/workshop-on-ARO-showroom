@@ -1,5 +1,5 @@
 name: modules
-title: Understanding Confidential Containers - Workshop on ARO
+title: Understanding Confidential Containers - Workshop on Azure
 version: master
 start_page: ROOT:index.adoc
 nav:
@@ -9,7 +9,7 @@ asciidoc:
   extensions:
   - './lib/asam-asciidoctor_extensions-registered.js'
   attributes:
-    lab_name: "Understanding Confidential Containers - Workshop on ARO"
+    lab_name: "Understanding Confidential Containers - Workshop on Azure"
     release-version: master
     page-pagination: true
     aro_console: https://placeholder_openshift_web_console
