@@ -57,8 +57,8 @@ oc get csv -n openshift-sandboxed-containers-operator
 ----
 [lab-user@bastion-cltc9 admin]$ oc get csv -n openshift-sandboxed-containers-operator
 NAME                                    DISPLAY                                       VERSION   RELEASE   REPLACES                                PHASE
-cert-manager-operator.v1.20.1           cert-manager Operator for Red Hat OpenShift   1.20.1              cert-manager-operator.v1.20.0           Succeeded
-sandboxed-containers-operator.v1.13.1   OpenShift sandboxed containers Operator       1.13.1              sandboxed-containers-operator.v1.13.0   Succeeded
+cert-manager-operator.v1.21.0           cert-manager Operator for Red Hat OpenShift   1.21.0              cert-manager-operator.v1.20.1           Succeeded
+sandboxed-containers-operator.v1.14.0   OpenShift sandboxed containers Operator       1.14.0              sandboxed-containers-operator.v1.13.1   Succeeded
 ----
 
 As you can see, the main one is the Openshift Sandboxed Containers, which will be used to deploy confidential containers.

@@ -64,7 +64,7 @@ Expected output:
     "name": "snp_pcr09",
     "expiration": "2099-12-31T00:00:00Z",
     "value": [
-      "d1cae3deb8d851ef5b84e12e062a01a8477accaf9f56b8f5fce3712277f8259b"
+      "2aa0b5dd61c318382f7ef55d6ccf7a4ce4376f036ee28ca7212b85a35f6f91ca"
     ]
   },
   "snp_pcr11": {
@@ -78,7 +78,7 @@ Expected output:
     "name": "snp_pcr12",
     "expiration": "2099-12-31T00:00:00Z",
     "value": [
-      "0c59201eb7c2dbd84a2870304a62373e66f6aec93d549f4b0708ae5a6f49eed3"
+      "f543dbe8a5f5ba897bb7198e30041e636995ce59047d06f20af255023d488763"
     ]
   }
 }

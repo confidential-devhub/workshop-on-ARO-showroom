@@ -40,6 +40,12 @@ FD_SECRET_NAME=fraud-dataset
 oc create secret generic $FD_SECRET_NAME \
   --from-file dataset_key=fd.bin \
   -n default
+
+# print the key
+echo "#### key ####"
+cat fd.bin
+echo "#############"
+
 # remove the key
 rm -rf fd.bin
 ----

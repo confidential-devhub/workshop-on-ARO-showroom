@@ -33,8 +33,8 @@ oc get csv -n trustee-operator-system
 ----
 [lab-user@bastion-cltc9 opsec]$ oc get csv
 NAME                            DISPLAY                                       VERSION   RELEASE   REPLACES                        PHASE
-cert-manager-operator.v1.20.1   cert-manager Operator for Red Hat OpenShift   1.20.1              cert-manager-operator.v1.20.0   Succeeded
-trustee-operator.v1.2.1         Red Hat build of Trustee                      1.2.1               trustee-operator.v1.2.0         Succeeded
+cert-manager-operator.v1.21.0   cert-manager Operator for Red Hat OpenShift   1.21.0              cert-manager-operator.v1.20.1   Succeeded
+trustee-operator.v1.3.0         Red Hat build of Trustee                      1.3.0               trustee-operator.v1.2.1         Succeeded
 ----
 
 As you can see, the main one is the Red Hat build of Trustee, which will be used as remote attester.
