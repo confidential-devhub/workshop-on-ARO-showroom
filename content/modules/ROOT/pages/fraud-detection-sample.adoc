@@ -2,6 +2,8 @@
 
 Throughout this workshop, we will mostly use the same workload to show the various CoCo feature. This section briefly explains what this workload is and why is it a good example.
 
+NOTE: Because of CPU Quota limitations of this Azure subscription, and since each CoCo runs in a Confidential VM, you are just allowed to deploy max **three single CoCo pods** at time. Trying to deploy an additional one will result in failure and container stuck in `ContainerCreating` state.
+
 == Fraud detection
 
 This example demonstrates a typical Confidential Containers (CoCo) deployment using a fraud-detection application. The primary goal is to show how CoCo protects **data in use**, even when the application code itself is public.

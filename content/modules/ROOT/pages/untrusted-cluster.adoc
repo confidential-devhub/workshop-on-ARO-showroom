@@ -15,7 +15,11 @@ Therefore please when required, use the **Developer** tab (second one) or **Admi
 [#credentials]
 == Log in to the environment
 
-Go into the **Admin** terminal and run the following command to log into Azure with the right service principal:
+ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
+NOTE: Remember to use the `Admin` (xref:index.adoc#panels[third tab]) user to perform these steps!
+endif::[]
+
+Run the following command to log into Azure with the right service principal:
 
 [source,sh,role="execute",subs=attributes+]
 ----

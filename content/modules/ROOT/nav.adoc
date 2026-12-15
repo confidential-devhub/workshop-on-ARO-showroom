@@ -4,8 +4,7 @@
 
 * xref:untrusted-cluster.adoc[Untrusted cluster]
 
-* xref:deployment-settings.adoc[Deploy CoCo]
-** xref:fraud-detection-sample.adoc[About the workload]
+* xref:fraud-detection-sample.adoc[About the workload]
 ** xref:simple_pod.adoc[CoCo with default settings]
 ** xref:custom_initdata_simple.adoc[Initdata and attestation]
 ** xref:signed_image.adoc[Image signature verification]
