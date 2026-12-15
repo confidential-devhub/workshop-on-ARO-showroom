@@ -15,6 +15,6 @@ tabs:
   - name: OpenShift Console
     url: '${openshift_console_url}'
   - name: OSC Docs
-    url: 'https://docs.redhat.com/en/documentation/openshift_sandboxed_containers/1.14/html/deploying_confidential_containers_on_microsoft_azure_red_hat_openshift/index'
+    url: 'https://docs.redhat.com/en/documentation/openshift_sandboxed_containers/1.14/install-osc_azure'
   - name: Red Hat build of Trustee
-    url: 'https://docs.redhat.com/en/documentation/openshift_sandboxed_containers/1.14/html/deploying_red_hat_build_of_trustee_for_workloads_running_on_microsoft_azure/index'
+    url: 'https://docs.redhat.com/en/documentation/openshift_sandboxed_containers/1.14/secure-trustee_azure'
