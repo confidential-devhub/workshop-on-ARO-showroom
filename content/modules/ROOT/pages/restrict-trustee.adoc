@@ -667,7 +667,7 @@ oc exec -it pods/pod1 -n default -- curl -s http://127.0.0.1:8006/cdh/resource/d
 [source,texinfo,subs="attributes"]
 ----
 [azure@bastion ~]# oc exec -it pods/pod1 -n default -- curl -s http://127.0.0.1:8006/cdh/resource/default/p2-secret/secret && echo ""
-rpc status: Status { code: INTERNAL, message: "[CDH] [ERROR]: Get Resource failed", details: [], special_fields: SpecialFields { unknown_fields: UnknownFields { fields: None }, cached_size: CachedSize { size: 0 } } }
+ttrpc request error
 ----
 +
 In the Trustee logs, the policy deny error is visible:
@@ -702,7 +702,7 @@ oc exec -it pods/pod1 -n default -- curl -s http://127.0.0.1:8006/cdh/resource/d
 [source,texinfo,subs="attributes"]
 ----
 [azure@bastion ~]# oc exec -it pods/pod1 -n default -- curl -s http://127.0.0.1:8006/cdh/resource/default/attestation-status/status && echo ""
-resval1
+success
 ----
 
 Same logic applies to `pod2`
@@ -719,7 +719,7 @@ oc exec -it pods/pod2 -n default -- curl -s http://127.0.0.1:8006/cdh/resource/d
 [source,texinfo,subs="attributes"]
 ----
 [azure@bastion ~]# oc exec -it pods/pod2 -n default -- curl -s http://127.0.0.1:8006/cdh/resource/default/p1-secret/dataset_key && echo ""
-rpc status: Status { code: INTERNAL, message: "[CDH] [ERROR]: Get Resource failed", details: [], special_fields: SpecialFields { unknown_fields: UnknownFields { fields: None }, cached_size: CachedSize { size: 0 } } }
+ttrpc request error
 ----
 * `pod2` **can** access `p2-secret/secret`
 +
@@ -743,7 +743,7 @@ oc exec -it pods/pod2 -n default -- curl -s http://127.0.0.1:8006/cdh/resource/d
 [source,texinfo,subs="attributes"]
 ----
 [azure@bastion ~]# oc exec -it pods/pod2 -n default -- curl -s http://127.0.0.1:8006/cdh/resource/default/attestation-status/status && echo ""
-resval1
+success
 ----
 
 The interesting part comes with `pod3`
@@ -760,7 +760,7 @@ oc exec -it pods/pod3 -n default -- curl -s http://127.0.0.1:8006/cdh/resource/d
 [source,texinfo,subs="attributes"]
 ----
 [azure@bastion ~]# oc exec -it pods/pod3 -n default -- curl -s http://127.0.0.1:8006/cdh/resource/default/p1-secret/dataset_key && echo ""
-rpc status: Status { code: INTERNAL, message: "[CDH] [ERROR]: Get Resource failed", details: [], special_fields: SpecialFields { unknown_fields: UnknownFields { fields: None }, cached_size: CachedSize { size: 0 } } }
+ttrpc request error
 ----
 * `pod3` **cannot** access `p2-secret/secret`
 +
@@ -772,7 +772,7 @@ oc exec -it pods/pod3 -n default -- curl -s http://127.0.0.1:8006/cdh/resource/d
 [source,texinfo,subs="attributes"]
 ----
 [azure@bastion ~]# oc exec -it pods/pod3 -n default -- curl -s http://127.0.0.1:8006/cdh/resource/default/p2-secret/secret && echo ""
-rpc status: Status { code: INTERNAL, message: "[CDH] [ERROR]: Get Resource failed", details: [], special_fields: SpecialFields { unknown_fields: UnknownFields { fields: None }, cached_size: CachedSize { size: 0 } } }
+ttrpc request error
 ----
 * `pod3` **can** access `attestation-status/status`
 +
@@ -784,7 +784,7 @@ oc exec -it pods/pod3 -n default -- curl -s http://127.0.0.1:8006/cdh/resource/d
 [source,texinfo,subs="attributes"]
 ----
 [azure@bastion ~]# oc exec -it pods/pod3 -n default -- curl -s http://127.0.0.1:8006/cdh/resource/default/attestation-status/status && echo ""
-resval1
+success
 ----
 
 [#destroy]
