@@ -8,7 +8,6 @@ ifeval::["{pre_install_operators}" != "true"]
 *** xref:configure-trustee.adoc#trusteeconfig[Create the Trusteeconfig]
 *** xref:configure-trustee.adoc#trustee-route[Get the route]
 *** xref:configure-trustee.adoc#trustee-cisvp[Container image signature verification policy]
-*** xref:configure-trustee.adoc#trustee-initdata[Initdata policy (created later)]
 *** xref:configure-trustee.adoc#trustee-refval[Reference values]
 *** xref:configure-trustee.adoc#trustee-kbsconfig[The KbsConfig]
 *** xref:configure-trustee.adoc#trustee-optionals[Optional: Customize and Understand Trustee]
@@ -23,26 +22,25 @@ ifeval::["{pre_install_operators}" != "true"]
 *** xref:configure-osc.adoc#pp-kc[Create the KataConfig CRD]
 endif::[]
 
-* xref:fraud-detection-sample.adoc[About the workload]
+* xref:fraud-detection-sample.adoc[Fraud detection]
+** xref:deployment-settings.adoc[Pod deployment settings]
 ** xref:simple_pod.adoc[CoCo with default settings]
 ** xref:custom_initdata_simple.adoc[Initdata and attestation]
 ** xref:signed_image.adoc[Image signature verification]
 ** xref:sealed_pod.adoc[Sealed secrets]
-** xref:curl_pod.adoc[Attestation: initContainer]
-** xref:deployment-settings.adoc[Pod deployment settings]
-
-* xref:conclusion.adoc[Conclusion and what's next]
-
-* Additional examples
+** xref:custom_initdata.adoc[Customize initdata]
 ** xref:fraud-detection.adoc[Fraud-detection in a notebook]
 *** xref:fd-oai.adoc[Deploy via Openshift AI]
 *** xref:fd-jupyter.adoc[Deploy via Jupyter notebook]
 *** xref:fd-run.adoc[Run the notebook]
+
+* Additional examples
+** xref:curl_pod.adoc[Attestation: initContainer]
 ** xref:cococtl.adoc[Deploy with cococtl]
-** xref:custom_initdata.adoc[Customize initdata]
 ** xref:restrict-trustee.adoc[Restrict resource access in Trustee]
 ** xref:troubleshooting.adoc[Troubleshooting]
-** Trustee console plugin
+
+* xref:conclusion.adoc[Conclusion and what's next]
 
 * xref:index-theory.adoc[Theory]
 ** xref:osc.adoc[Confidential containers: Openshift sandboxed containers operator]

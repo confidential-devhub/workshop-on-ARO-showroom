@@ -110,7 +110,7 @@ AZURE_NAT_ID=$(az network vnet subnet show --ids "${AZURE_SUBNET_ID}" \
 echo "AZURE_NAT_ID: \"$AZURE_NAT_ID\""
 ----
 
-. Create and apply the `peer-pods-configmap.yaml` ConfigMap. No global initdata is set here: initdata is measured as part of the Trustee reference values and is created later in xref:custom_initdata_simple.adoc#trustee-ip[Initdata and attestation].
+. Create and apply the `peer-pods-configmap.yaml` ConfigMap.
 +
 ifeval::["{azure_resource_group}" == "insert_your_rg_here"]
 . Before creating the ConfigMap, verify which confidential VM sizes are available in your region. Not all regions support the same instance types (e.g. `Standard_DC2as_v5` may not be available). Update `AZURE_INSTANCE_SIZE` and `AZURE_INSTANCE_SIZES` below accordingly.
