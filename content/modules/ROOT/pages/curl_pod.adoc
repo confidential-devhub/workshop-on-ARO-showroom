@@ -133,6 +133,8 @@ watch oc get pods/decryption-fraud-detection -n default
 
 The pod is ready when the `STATUS` is in `Running`.
 
+NOTE: The application may take a few seconds after the pod is `Running` before it starts producing logs. If `oc logs` is empty, wait a bit and run it again.
+
 Because this pod also uses the default initdata, it will only be possible to inspect logs, but not to exec.
 
 == Verify the pod performed attestation
