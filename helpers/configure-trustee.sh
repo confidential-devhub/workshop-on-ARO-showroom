@@ -23,13 +23,9 @@ if ! command -v skopeo >/dev/null 2>&1; then
   exit 1
 fi
 
-INITDATA_PATH=${INITDATA_PATH:-"$HOME/opsec/initdata.toml"}
-# Expand ~ to $HOME (handles ~/path)
-INITDATA_PATH="${INITDATA_PATH/#\~/$HOME}"
-# Resolve to absolute path
-if [[ "$INITDATA_PATH" != /* ]]; then
-  INITDATA_PATH="$(cd "$(dirname "$INITDATA_PATH")" && pwd)/$(basename "$INITDATA_PATH")"
-fi
+# NOTE: initdata is deliberately NOT created here. It is part of the Trustee
+# reference values (PCR8) and is created later by the workshop guide (see
+# custom_initdata_simple.adoc).
 
 echo "################################################"
 echo "Starting the script..."
@@ -218,100 +214,6 @@ oc create secret generic $POLICY_SECRET_NAME \
 ####################################################################
 echo "################################################"
 
-cat > $INITDATA_PATH <<EOF
-algorithm = "sha256"
-version = "0.1.0"
-
-[data]
-"aa.toml" = '''
-[token_configs]
-[token_configs.coco_as]
-url = "${TRUSTEE_HOST}"
-
-[token_configs.kbs]
-url = "${TRUSTEE_HOST}"
-cert = """
-${TRUSTEE_CERT}
-"""
-'''
-
-"cdh.toml"  = '''
-socket = 'unix:///run/confidential-containers/cdh.sock'
-credentials = []
-
-[kbc]
-name = "cc_kbc"
-url = "${TRUSTEE_HOST}"
-kbs_cert = """
-${TRUSTEE_CERT}
-"""
-
-[image]
-image_security_policy_uri = 'kbs:///default/$POLICY_SECRET_NAME/$POLICY_SECRET_FILE'
-'''
-
-"policy.rego" = '''
-package agent_policy
-
-import future.keywords.in
-import future.keywords.if
-
-default AddARPNeighborsRequest := true
-default AddSwapRequest := true
-default CloseStdinRequest := true
-default CopyFileRequest := true
-default CreateContainerRequest := true
-default CreateSandboxRequest := true
-default DestroySandboxRequest := true
-default GetMetricsRequest := true
-default GetOOMEventRequest := true
-default GuestDetailsRequest := true
-default ListInterfacesRequest := true
-default ListRoutesRequest := true
-default MemHotplugByProbeRequest := true
-default OnlineCPUMemRequest := true
-default PauseContainerRequest := true
-default PullImageRequest := true
-default RemoveContainerRequest := true
-default RemoveStaleVirtiofsShareMountsRequest := true
-default ReseedRandomDevRequest := true
-default ResumeContainerRequest := true
-default SetGuestDateTimeRequest := true
-default SetPolicyRequest := false
-default SignalProcessRequest := true
-default StartContainerRequest := true
-default StartTracingRequest := true
-default StatsContainerRequest := true
-default StopTracingRequest := true
-default TtyWinResizeRequest := true
-default UpdateContainerRequest := true
-default UpdateEphemeralMountsRequest := true
-default UpdateInterfaceRequest := true
-default UpdateRoutesRequest := true
-default WaitProcessRequest := true
-default WriteStreamRequest := false
-
-# Enable logs, to see the output of curl
-default ReadStreamRequest := true
-
-# Disable exec
-default ExecProcessRequest := false
-
-'''
-EOF
-
-####################################################################
-echo "################################################"
-
-initial_pcr=0000000000000000000000000000000000000000000000000000000000000000
-hash=$(sha256sum $INITDATA_PATH | cut -d' ' -f1)
-PCR8_HASH=$(echo -n "$initial_pcr$hash" | xxd -r -p | sha256sum | cut -d' ' -f1)
-echo ""
-echo "PCR 8:" $PCR8_HASH
-
-####################################################################
-echo "################################################"
-
 # Download the pull secret from openshift
 oc get -n openshift-config secret/pull-secret -o json \
 | jq -r '.data.".dockerconfigjson"' \
@@ -351,14 +253,12 @@ podman run \
   -v $PODDIR:/workdir:Z \
   -w /workdir \
   -v ./cluster-pull-secret.json:/pull-secret.json:Z \
-  -v $INITDATA_PATH:/initdata.toml:Z \
   -e REGISTRY_AUTH_FILE=/pull-secret.json \
   $COCO_TOOLS_IMAGE \
     veritas \
     --platform azure \
     --tee snp \
     --authfile /pull-secret.json \
-    --initdata /initdata.toml \
     --skip-tlog
 
 cat $PODDIR/rvps-reference-values.yaml

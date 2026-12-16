@@ -3,7 +3,7 @@
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer & Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) user to perform developer steps, and the `opsec` user to perform the operational security expert steps!
+NOTE: Remember to use the `Devel` (xref:index.adoc#panels[second tab]) user to perform developer steps, and the `Opsec` (xref:index.adoc#panels[first tab]) user to perform the operational security expert steps!
 endif::[]
 
 So far, for semplicity we always allowed all pods to be able to access the same Trustee resources.
@@ -12,7 +12,7 @@ However, in a production environment, this is never the case. We want to restric
 
 In this example, we will only allow a single pod to be able to fetch the decryption key to decrypt the dataset, while the others will fail to get it, despite running in a secure CoCo environment too.
 
-In order to achieve that we will again leverage custom xref:configure-trustee.adoc#trustee-ip[initdata] policies, and insert them into the pod via xref:deployment-settings.adoc#initdata-ann[initdata annotation].
+In order to achieve that we will again leverage custom xref:custom_initdata_simple.adoc#trustee-ip[initdata] policies, and insert them into the pod via xref:deployment-settings.adoc#initdata-ann[initdata annotation].
 
 In this example, we will have three example pods:
 
@@ -22,7 +22,7 @@ In this example, we will have three example pods:
 
 All three pods will have the same restrictions: logs enabled, exec restricted to only `curl p1-secret/dataset_key`, `curl p2-secret/secret` and `curl attestation-status/status`.
 
-After Trustee is configured, we will see that if we try to access `p1-secret` with `pod2` or `pod3`, the attestation check will be succesful but the xref:configure-trustee.adoc#trustee-rap[resource access policy] will deny its access.
+After Trustee is configured, we will see that if we try to access `p1-secret` with `pod2` or `pod3`, the attestation check will be successful but the Trustee *resource access policy* will deny its access.
 
 image::resource_access.png[link=self, window=blank]
 
@@ -33,7 +33,7 @@ Note that for this example, the actual workload is not really important, therefo
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform these steps!
+NOTE: Remember to use the `Opsec` (xref:index.adoc#panels[first tab]) user to perform these steps!
 endif::[]
 
 == Before we start
@@ -89,7 +89,7 @@ You should see `p1-secret` and `p2-secret`.
 
 == Create the custom initdata policies
 
-The major difference here is that we will define a new custom variable in our initdata, namely `pod_name =`, to distinguish one initdata from the other. Adding such a simple change to differentiate the initdatas is enough as they are measured and part of the xref:configure-trustee.adoc#trustee-refval[reference values].
+The major difference here is that we will define a new custom variable in our initdata, namely `pod_name =`, to distinguish one initdata from the other. Adding such a simple change to differentiate the initdatas is enough as they are measured and part of the xref:custom_initdata_simple.adoc#pcr8[reference values].
 
 === Pod 1
 
@@ -97,6 +97,9 @@ Let's create initdata for `pod1`.
 
 [source,sh,role=execute]
 ----
+mkdir -p ~/opsec
+cd ~/opsec
+
 cat > initdata-pod1.toml <<EOF
 algorithm = "sha256"
 version = "0.1.0"
@@ -333,7 +336,7 @@ echo "PCR 8 POD3:" $PCR8_HASH_P3
 
 Now we need to tell Trustee to "return p1-secret to this (pod1) initdata, p2-secret to this other (pod2) initdata, and none of them to any other initdata".
 
-We will use a custom xref:configure-trustee.adoc#trustee-rap[resource access policy] to do so. A default resource policy is already created by the xref:configure-trustee.adoc#trusteeconfig[Trusteeconfig], and it simply allows any pod to access any secret. Therefore we need to extend it with a more complex logic.
+We will use a custom Trustee *resource access policy* to do so. A default resource policy is already created by `Trusteeconfig`, and it simply allows any pod to access any secret. Therefore we need to extend it with a more complex logic.
 
 For more information about resource access policies, and how to create stronger ones, look https://confidentialcontainers.org/docs/attestation/policies/#resource-policies[here, window=blank].
 
@@ -458,7 +461,7 @@ oc get configmap trusteeconfig-resource-policy \
 
 == Update the reference values
 
-As last step, we need to update the xref:configure-trustee.adoc#trustee-refval[reference values] to also accept the two new pcr8 values:
+As last step, we need to update the xref:custom_initdata_simple.adoc#pcr8[reference values] to also accept the two new pcr8 values:
 
 [source,sh,role=execute]
 ----
@@ -507,14 +510,14 @@ oc rollout restart deployment/trustee-deployment -n trustee-operator-system
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) user to perform these steps!
+NOTE: Remember to use the `Devel` (xref:index.adoc#panels[second tab]) user to perform these steps!
 endif::[]
 
 We will run 3 pods: `pod1`, `pod2` and a `pod3` that should not be allowed to access any of the two secrets. Again, the image is the usual fraud-detection, even though we don't really care about the workload now.
 
 [source,sh,role=execute]
 ----
-INITDATA_POD1=$(cat initdata-pod1.toml | gzip | base64 -w0)
+INITDATA_POD1=$(cat ~/opsec/initdata-pod1.toml | gzip | base64 -w0)
 echo ""
 echo $INITDATA_POD1
 
@@ -551,7 +554,7 @@ echo ""
 
 [source,sh,role=execute]
 ----
-INITDATA_POD2=$(cat initdata-pod2.toml | gzip | base64 -w0)
+INITDATA_POD2=$(cat ~/opsec/initdata-pod2.toml | gzip | base64 -w0)
 echo ""
 echo $INITDATA_POD2
 
@@ -589,7 +592,7 @@ echo ""
 
 [source,sh,role=execute]
 ----
-INITDATA_POD3=$(cat initdata-pod3.toml | gzip | base64 -w0)
+INITDATA_POD3=$(cat ~/opsec/initdata-pod3.toml | gzip | base64 -w0)
 echo ""
 echo $INITDATA_POD3
 
@@ -675,7 +678,7 @@ rpc status: Status { code: INTERNAL, message: "[CDH] [ERROR]: Get Resource faile
 +
 In the Trustee logs, the policy deny error is visible:
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform these steps!
+NOTE: Remember to use the `Opsec` (xref:index.adoc#panels[first tab]) user to perform these steps!
 endif::[]
 +
 [source,sh,role=execute]

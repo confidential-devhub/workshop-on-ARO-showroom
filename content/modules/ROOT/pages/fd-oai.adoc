@@ -12,7 +12,7 @@ In order to do so, we will switch between the two persona:
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Untrusted admin
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `admin` (xref:index.adoc#panels[Admin tab]) user to perform these steps!
+NOTE: Remember to use the `Admin` (xref:index.adoc#panels[third tab]) user to perform these steps!
 endif::[]
 
 === Prerequisites
@@ -53,14 +53,12 @@ chmod +x install-oai.sh
 
 Once completed, you will receive a link to access the RHOAI dashboard and also the notebook itself directly.
 
-<<<<<<< HEAD
-=======
 == Operational security expert
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform this step!
+NOTE: Remember to use the `Opsec` (xref:index.adoc#panels[first tab]) user to perform this step!
 endif::[]
 
 === Update the signature verification policy
@@ -78,13 +76,12 @@ chmod +x oai-opsec.sh
 ./oai-opsec.sh
 ----
 
->>>>>>> e57f45a (NEXT: add next tag into title)
 == Developer
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) user to perform these steps!
+NOTE: Remember to use the `Devel` (xref:index.adoc#panels[second tab]) user to perform these steps!
 endif::[]
 
 At this point the developer starts the CoCo workbench.

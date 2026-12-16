@@ -1,9 +1,22 @@
-= Untrusted cluster setup
+= Untrusted cluster
 
-This chapter focuses on setting up and configuring the untrusted cluster. In this setup, we will act as the **untrusted cluster admin** persona that installs and configure OSC. For each configuration, we will explain the purpose and rationale behind it.
+ifeval::["{pre_install_operators}" == "true"]
+This chapter focuses on showing how the untrusted cluster is configured. In this setup, we can act as two personas:
+
+* The **untrusted cluster admin** that installed and configured OSC
+* The **developer** that wants to safely run an application in the untrusted cluster, without leaking secrets to the admin or the infrastructure
+
+The admin of the untrusted cluster is by definition **not** trusted. Which means he/she could install a modified version of OSC, alter the container image, CVM and so on.
+
+The developer is in this example providing the application and therefore the secrets, and is the target user of this workshop.
+He/she wants to safely run an application, without learning all the details of confidential computing.
+endif::[]
+ifeval::["{pre_install_operators}" != "true"]
+This chapter focuses on setting up and configuring the untrusted cluster. In this setup, we will act as the **untrusted cluster admin** persona that installs and configures OSC. For each configuration, we will explain the purpose and rationale behind it.
+endif::[]
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-In order to use the admin user, click on the `Admin` terminal tab as illustrated in the xref:index.adoc#panels[Admin tab].
+NOTE: Remember to use the `Admin` (xref:index.adoc#panels[third tab]) user to perform these steps!
 endif::[]
 
 == Set the working directory
@@ -61,4 +74,32 @@ az login --service-principal -u $AZ_CID -p $AZ_CS --tenant $AZ_TID
 AZURE_SUB_ID=$(oc get secrets/azure-credentials -n kube-system -o json | jq -r .data.azure_subscription_id | base64 -d)
 az account set --subscription "$AZURE_SUB_ID"
 ----
+endif::[]
+
+ifeval::["{pre_install_operators}" == "true"]
+== Operators installed
+
+Because everything is already pre-configured, all we can check now in the untrusted cluster are the installed operators:
+
+image::untrusted.png[link=self, window=blank]
+
+[source,sh,role=execute]
+----
+oc get csv -n openshift-sandboxed-containers-operator
+----
+
+[source,texinfo,subs="attributes"]
+----
+NAME                                    DISPLAY                                       VERSION   RELEASE   REPLACES                                PHASE
+cert-manager-operator.v1.21.0           cert-manager Operator for Red Hat OpenShift   1.21.0              cert-manager-operator.v1.20.1           Succeeded
+sandboxed-containers-operator.v1.14.0   OpenShift sandboxed containers Operator       1.14.0              sandboxed-containers-operator.v1.13.1   Succeeded
+----
+
+As you can see, the main one is the Openshift Sandboxed Containers, which will be used to deploy confidential containers.
+endif::[]
+
+ifeval::["{pre_install_operators}" != "true"]
+== Next steps
+
+The OSC operator is not installed yet. In the following pages we will xref:install-osc.adoc[install] and xref:configure-osc.adoc[configure] it.
 endif::[]

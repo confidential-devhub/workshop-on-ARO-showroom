@@ -73,8 +73,10 @@ oscOperands:
         AZURE_SUBNET_ID: /subscriptions/.../subnets/subnet
         AZURE_NSG_ID: /subscriptions/.../networkSecurityGroups/nsg
       all:
-        # gzip+base64 of initdata.toml (see helpers/configure-trustee.sh)
-        INITDATA: ""
+        # gzip+base64 of initdata.toml. Left unset by default: initdata is
+        # created later by the workshop guide (it is part of the Trustee
+        # reference values), so a deployment must not pre-bake it.
+        #INITDATA: ""
 
 terminalTabs:
   bastion:

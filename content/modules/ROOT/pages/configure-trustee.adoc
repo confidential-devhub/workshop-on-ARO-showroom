@@ -6,7 +6,7 @@ You can assume that **everything running in the trustee-operator-system namespac
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
 Because of the limitations of this ARO workshop, it is not possible to set up two clusters.
 
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform this step!
+NOTE: Remember to use the `Opsec` (xref:index.adoc#panels[first tab]) user to perform this step!
 endif::[]
 
 [NOTE]
@@ -44,10 +44,9 @@ These scripts replicate the instructions below, so keep in mind:
 * Container signature policy requires that the `quay.io/confidential-devhub/signed`, `registry.access.redhat.com` and `registry.redhat.io` images are signed by a specific key. Any other non-signed image is rejected.
 ** Refer xref:configure-trustee.adoc#trustee-cisvp[here] if you want to change it.
 
-* `INITDATA` allows logs, but disallows generic exec.
-** Refer xref:configure-trustee.adoc#trustee-ip[here] if you want to change OSC `INITDATA`.
-** For the OSC operator, updating initdata means updating xref:configure-osc.adoc#pp-cm[peer-pods-cm] and then xref:configure-osc.adoc#pp-restart[restart the daemonset].
-** For the Trustee operator, updating initdata means updating Trustee `PCR8` in the xref:configure-trustee.adoc#trustee-refval[reference values], otherwise attestation will fail, and then xref:configure-trustee.adoc#trustee-restart[restart the Trustee deployment].
+* Initdata is not created during the setup. It is measured and is part of the Trustee reference values (PCR8), so it is created later in the deployment phase: see xref:custom_initdata_simple.adoc#trustee-ip[Initdata and attestation].
+** When creating it later, remember to add its PCR8 to the xref:configure-trustee.adoc#trustee-refval[reference values], otherwise attestation will fail, and then xref:configure-trustee.adoc#trustee-restart[restart the Trustee deployment].
+** If you change initdata later, also update xref:configure-osc.adoc#pp-cm[peer-pods-cm] if it is used globally, and xref:configure-osc.adoc#pp-restart[restart the daemonset].
 
 [#trustee-restart]
 If you later update any of the Trustee secrets/configmaps/KbsConfig, you must restart the `trustee-deployment` deployment to apply the changes.
@@ -206,7 +205,7 @@ oc get configmaps -n trustee-operator-system | grep trusteeconfig
 
 When TrusteeConfig is created in "Restricted" mode, it creates a secure route with `passthrough` TLS termination for Trustee. External ingress traffic does not get decrypted by the router but forwarded directly to Trustee pod.
 
-Create the route and set `TRUSTEE_HOST`, which together with `TRUSTEE_CERT` will be used later when configuring the xref:configure-trustee.adoc#trustee-ip[initdata].
+Create the route and set `TRUSTEE_HOST`, which together with `TRUSTEE_CERT` will be used later when creating the initdata in xref:custom_initdata_simple.adoc#trustee-ip[Initdata and attestation].
 
 [source,sh,role=execute]
 ----
@@ -234,7 +233,7 @@ First of all, we have three components to set up:
 
 * One or more secret containing the public key used to verify the container image signatures. Those have to reside in Trustee.
 * A secret containing the container image signature policy used in Trustee. This policy specifies which registry maps with which key added in the previous point. This has to reside in Trustee.
-* The xref:configure-trustee.adoc#trustee-initdata[initdata] config in the CoCo pod will have a section that points to that secret
+* The xref:custom_initdata_simple.adoc#trustee-initdata[initdata] config in the CoCo pod will have a section that points to that secret
 
 The Trustee Operator returns the policy to the CoCo CVM components (which will run the CoCo pod) only after attestation is successful. This is to ensure that the components perform the intended check, and the initdata is pointing to the intended secret. The CVM components will then analyze the policy, check whether the running image is expected to be signed or not, and if so ask the Trustee for the public key to prove that the image has been signed by an entity we trust. In this way, we are sure that only trusted and authenticated container images are deployed in your environment.
 
@@ -343,164 +342,12 @@ oc create secret generic $POLICY_SECRET_NAME \
   -n trustee-operator-system
 ----
 
-Note that this `$POLICY_SECRET_NAME` secret will be later added in the generated xref:configure-trustee.adoc#trustee-kbsconfig[KbsConfig] and referred (together with `$POLICY_SECRET_FILE`) by the CoCo pod xref:configure-trustee.adoc#trustee-initdata[initdata]
+Note that this `$POLICY_SECRET_NAME` secret will be later added in the generated xref:configure-trustee.adoc#trustee-kbsconfig[KbsConfig] and referred (together with `$POLICY_SECRET_FILE`) by the CoCo pod xref:custom_initdata_simple.adoc#trustee-initdata[initdata].
 
 [#trustee-initdata]
-== Create the initdata policy
+== Initdata policy
 
-=== About initdata
-
-This step will be also useful in the xref:configure-osc.adoc#pp-cm[OSC operator setup]. However, since this policy is part of the attestation and we need the expected PCR(Platform Configuration Register see xref:configure-trustee.adoc#trustee-ap[Attestation policy]) to be added in the Trustee reference values, we will create the file now.
-
-IMPORTANT: **Why do we add this to the Trustee reference values?** Remember that this policy is actually added into the OSC operator Configmap, or injected as pod annotation at deployment time. Both scenarios are happening outside the trusted zone, meaning a rogue admin can simply change these values and connect the CoCo pod to a different Trustee, use insecure `http` and so on.
-
-The initdata specification provides a flexible way to initialize a CoCo peer pod with sensitive or workload-specific data at runtime, avoiding the need to embed such data in the virtual machine (VM) image. This enhances security by reducing exposure of confidential information and improves flexibility by eliminating custom image builds. For example, initdata can include three configuration settings:
-
-* An X.509 certificate for secure communication.
-* A cryptographic key for authentication.
-* An Kata Agent policy.rego file to enforce runtime behavior when overriding the default Kata Agent policy.
-
-We can apply an initdata configuration by using one of the following methods:
-
-* Globally by including it in the peer pods config map, setting a cluster-wide default for all pods.
-* For a specific pod when configuring a pod workload object, allowing customization for individual workloads.
-+
-The `io.katacontainers.config.hypervisor.cc_init_data` annotation under `metadata:annotations:` in the pod yaml spec overrides the global `INITDATA` setting in the xref:configure-osc.adoc#pp-cm[peer pods config map] for that specific pod. The Kata runtime handles this precedence automatically at pod creation time.
-
-The initdata content configures the following components:
-
-* Attestation Agent (AA), which verifies the trustworthiness of the peer pod by sending evidence to the Trustee for attestation.
-* Confidential Data Hub (CDH), which manages secrets and secure data access within the peer pod VM.
-* Kata Agent, which enforces runtime policies and manages the lifecycle of the containers inside the pod VM.
-
-[#trustee-ip]
-=== Create the a default initdata policy
-
-In this section, we will create the initdata that will be later set up as global in the xref:configure-osc.adoc#pp-cm[OSC operator configmap]. This policy will be used when the CoCo pod doesn't specify a specific one in its annotations.
-
-In this policy, we will set the Trustee address in the internal CVM components. We will use `TRUSTEE_HOST` defined previously when xref:configure-trustee.adoc#trustee-route[configuring the Trustee].
-
-[source,sh,role=execute]
-----
-cat > initdata.toml <<EOF
-algorithm = "sha256"
-version = "0.1.0"
-
-[data]
-"aa.toml" = '''
-[token_configs]
-[token_configs.coco_as]
-url = "${TRUSTEE_HOST}"
-
-[token_configs.kbs]
-url = "${TRUSTEE_HOST}"
-cert = """
-${TRUSTEE_CERT}
-"""
-'''
-
-"cdh.toml"  = '''
-socket = 'unix:///run/confidential-containers/cdh.sock'
-credentials = []
-
-[kbc]
-name = "cc_kbc"
-url = "${TRUSTEE_HOST}"
-kbs_cert = """
-${TRUSTEE_CERT}
-"""
-
-[image]
-image_security_policy_uri = 'kbs:///default/$POLICY_SECRET_NAME/$POLICY_SECRET_FILE'
-'''
-
-"policy.rego" = '''
-package agent_policy
-
-import future.keywords.in
-import future.keywords.if
-
-default AddARPNeighborsRequest := true
-default AddSwapRequest := true
-default CloseStdinRequest := true
-default CopyFileRequest := true
-default CreateContainerRequest := true
-default CreateSandboxRequest := true
-default DestroySandboxRequest := true
-default GetMetricsRequest := true
-default GetOOMEventRequest := true
-default GuestDetailsRequest := true
-default ListInterfacesRequest := true
-default ListRoutesRequest := true
-default MemHotplugByProbeRequest := true
-default OnlineCPUMemRequest := true
-default PauseContainerRequest := true
-default PullImageRequest := true
-default RemoveContainerRequest := true
-default RemoveStaleVirtiofsShareMountsRequest := true
-default ReseedRandomDevRequest := true
-default ResumeContainerRequest := true
-default SetGuestDateTimeRequest := true
-default SetPolicyRequest := false
-default SignalProcessRequest := true
-default StartContainerRequest := true
-default StartTracingRequest := true
-default StatsContainerRequest := true
-default StopTracingRequest := true
-default TtyWinResizeRequest := true
-default UpdateContainerRequest := true
-default UpdateEphemeralMountsRequest := true
-default UpdateInterfaceRequest := true
-default UpdateRoutesRequest := true
-default WaitProcessRequest := true
-default WriteStreamRequest := false
-
-# Enable logs, to see the output of curl
-default ReadStreamRequest := true
-
-# Disable exec
-default ExecProcessRequest := false
-'''
-EOF
-
-echo ""
-cat initdata.toml
-echo ""
-----
-
-[#trustee-pr]
-=== A note on `policy.rego`
-
-Under `policy.rego`, you can specify a custom Kata Agent policy. The default policy allows all API calls. For production environments, set `ReadStreamRequest` and `ExecProcessRequest` to `false` to disable the `oc exec` and `oc log` APIs, preventing unencrypted data transmission via the control plane. Adjust other `true` or `false` values to customize the policy further based on your needs. Note that if `ExecProcessRequest` is enabled, but `ReadStreamRequest` is not, the user can still inject commands, but won't be able to see the output. **This does not mean the command won't be executed**.
-
-In this demo, we try something a bit more advanced: we will define a standard, measured policy that allows logs and forbids exec, and for each pod we will proceed creating its custom initdata in order to allow specific commands to be executed.
-
-This is extremely useful if the pod has to provide restricted access to an untrusted actor (admin, developer) to for example debug the application logic inside the Confidential Container.
-
-For more information about the possible initdata policy please check https://github.com/kata-containers/kata-containers/blob/main/docs/how-to/how-to-use-the-kata-agent-policy.md#encode-a-policy-file[alternative Kata policy, window=blank].
-
-=== Measure the policy
-
-Let's convert the policy in base64 and store it in the `INITDATA` variable.
-
-[source,sh,role=execute]
-----
-INITDATA=$(cat initdata.toml | gzip | base64 -w0)
-echo ""
-echo $INITDATA
-----
-
-[#pcr8]
-Now, let's calculate the expected value of PCR8, which will be given in the reference values to make sure that every CoCo pod actually uses this initdata config.
-
-[source,sh,role=execute]
-----
-initial_pcr=0000000000000000000000000000000000000000000000000000000000000000
-hash=$(sha256sum initdata.toml | cut -d' ' -f1)
-PCR8_HASH=$(echo -n "$initial_pcr$hash" | xxd -r -p | sha256sum | cut -d' ' -f1)
-echo ""
-echo "PCR 8:" $PCR8_HASH
-----
+Initdata is not created during the setup. It is measured and is part of the Trustee reference values (PCR8), so it is created later in the deployment phase, together with its PCR8, in xref:custom_initdata_simple.adoc#trustee-ip[Initdata and attestation].
 
 [#trustee-refval]
 == Reference values for the Reference Value Provider Service
@@ -544,26 +391,18 @@ podman run \
   -v /var/lib/coco-podman:/workdir:Z \
   -w /workdir \
   -v ./cluster-pull-secret.json:/pull-secret.json:Z \
-  -v $BASE_DIR/opsec/initdata.toml:/initdata.toml:Z \
   -e REGISTRY_AUTH_FILE=/pull-secret.json \
   quay.io/openshift_sandboxed_containers/coco-tools:0.5.2 \
     veritas \
     --platform azure \
     --tee snp \
     --authfile /pull-secret.json \
-    --initdata /initdata.toml \
     --skip-tlog
 ----
 endif::[]
 
 // Github instructions
 ifeval::["{azure_resource_group}" == "insert_your_rg_here"]
-Define where your initdata is:
-[source,sh,role=execute]
-----
-INITDATAFILE=$BASE_DIR/opsec/initdata.toml
-----
-
 [source,sh,role=execute]
 ----
 # Download the pull secret from openshift
@@ -579,18 +418,17 @@ podman run \
   -v ./podvm:/workdir:Z \
   -w /workdir \
   -v ./cluster-pull-secret.json:/pull-secret.json:Z \
-  -v $INITDATAFILE:/initdata.toml:Z \
   -e REGISTRY_AUTH_FILE=/pull-secret.json \
   quay.io/openshift_sandboxed_containers/coco-tools:0.5.2 \
     veritas \
     --platform azure \
     --tee snp \
     --authfile /pull-secret.json \
-    --initdata /initdata.toml \
     --skip-tlog
 ----
 endif::[]
 
+NOTE: The reference values are generated without an initdata PCR8. The initdata and its PCR8 are added later in xref:custom_initdata_simple.adoc#trustee-ip[Initdata and attestation].
 
 The expected output is:
 
@@ -638,7 +476,7 @@ The KbsConfig is created by `Trusteeconfig` as `trusteeconfig-kbs-config` CRD, b
 The main fields of KbsConfig are:
 
 * xref:configure-trustee.adoc#trustee-tdx[tdxConfigSpec:kbsTdxConfigMapName]
-* xref:configure-trustee.adoc#trustee-jwk[kbsAttestationKeySecretName and kbsAttestationCertSecretName]
+* xref:configure-trustee.adoc#att-token-key[kbsAttestationKeySecretName and kbsAttestationCertSecretName]
 * xref:configure-trustee.adoc#trustee-rap[kbsResourcePolicyConfigMapName]
 * xref:configure-trustee.adoc#trustee-cm[kbsConfigMapName]
 * xref:configure-trustee.adoc#trusteeconfig[kbsHttpsKeySecretName, kbsHttpsCertSecretName and kbsAuthSecretName]

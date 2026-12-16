@@ -10,6 +10,9 @@ metadata:
   namespace: fraud-detection
   labels:
     app: fraud-encrypted-datasets
+  annotations:
+    # placeholder, substituted at apply time (see fd-jupyter.adoc)
+    io.katacontainers.config.hypervisor.cc_init_data: "$CUSTOM_INITDATA_B64"
 spec:
   runtimeClassName: kata-remote
   securityContext:

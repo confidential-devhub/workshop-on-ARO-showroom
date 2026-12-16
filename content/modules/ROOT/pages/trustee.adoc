@@ -8,7 +8,7 @@ For an **overview of attestation**, read our https://www.redhat.com/en/blog/lear
 
 For details on **attestation flow in Confidential Containers**, read our https://www.redhat.com/en/blog/understanding-confidential-containers-attestation-flow[Understanding the Confidential Containers Attestation Flow, window=blank] article.
 
-To summarize, the workflow of attestation for CoCo is the following: a Confidential Container runs in a confidential virtual machine supported by TEEs (which provide memory encryption), but this is not enough to guarantee full confidentiality of data in use. **Attestation** ensures that the hardware and software running the Confidential Container are not tampered with, and are just "pretending" to do their work. Additionally, in the Trustee workflow, a remote attester doesn't just check if a Confidential Container is running in a safe environment: it also provides "secrets" back to the container **only if** the attestation has been successful.
+To summarize, the workflow of attestation for CoCo is the following: a Confidential Container runs in a confidential virtual machine supported by TEEs (which provide memory encryption), but this is not enough to guarantee full confidentiality of data in use. **Attestation** ensures that the hardware and software running the Confidential Container are not tampered with, and are not just "pretending" to do their work. Additionally, in the Trustee workflow, a remote attester doesn't just check if a Confidential Container is running in a safe environment: it also provides "secrets" back to the container **only if** the attestation has been successful.
 
 image::trustee.png[link=self, window=blank]
 

@@ -1,21 +1,10 @@
 #! /bin/bash
 set -e
 
-INITDATA_PATH=${INITDATA_PATH:-"$HOME/opsec/initdata.toml"}
-# Expand ~ to $HOME (handles ~/path)
-INITDATA_PATH="${INITDATA_PATH/#\~/$HOME}"
-# Resolve to absolute path
-if [[ "$INITDATA_PATH" != /* ]]; then
-  INITDATA_PATH="$(cd "$(dirname "$INITDATA_PATH")" && pwd)/$(basename "$INITDATA_PATH")"
-fi
+# NOTE: initdata is deliberately NOT created or injected here. It is part of
+# the Trustee reference values (PCR8) and is created later by the workshop
+# guide (see custom_initdata_simple.adoc).
 OSC_ENV=${OSC_ENV:-""}
-
-if [[ ! -f "$INITDATA_PATH" ]]; then
-  echo "ERROR: INITDATA file not found: $INITDATA_PATH" >&2
-  echo "Please configure the INITDATA_PATH environment variable"
-  echo "For example: export INITDATA_PATH=\"/path/to/initdata.toml\""
-  exit 1
-fi
 
 # force lowercase
 # OSC_ENV=$(echo "$OSC_ENV" | tr '[:upper:]' '[:lower:]')
@@ -193,11 +182,6 @@ AZURE_NAT_ID=$(az network vnet subnet show --ids "${AZURE_SUBNET_ID}" \
 
 echo "AZURE_NAT_ID: \"$AZURE_NAT_ID\""
 
-INITDATA=$(cat $INITDATA_PATH | gzip | base64 -w0)
-echo ""
-echo $INITDATA
-echo ""
-
 cat > pp-cm.yaml <<EOF
 apiVersion: v1
 kind: ConfigMap
@@ -214,7 +198,6 @@ data:
   AZURE_SUBNET_ID: "${AZURE_SUBNET_ID}"
   AZURE_NSG_ID: "${AZURE_NSG_ID}"
   PROXY_TIMEOUT: "5m"
-  INITDATA: "${INITDATA}"
   PEERPODS_LIMIT_PER_NODE: "10"
   TAGS: "key1=value1,key2=value2"
   ROOT_VOLUME_SIZE: "20"

@@ -1,49 +1,103 @@
-= Attestation: sealed secrets
+= Sealed secrets
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer and Operational security expert
 
-Using initcontainer is a valid method to fetch a key, but it requires an additional sidecar to be loaded and additional unnecessary knowledge for the application developer, just to fetch the key.
+So far, all the examples with initdata did not include any secret resource to be fetched, and therefore were not really meaningful nor secure.
+A malicious attacker could simply remove/change initdata to point to a malicious Trustee instance, or simply remove security features like image signature verification.
+In this way, the CoCo pod would never connect with Trustee and therefore attestation would never fail, without warning anyone.
 
-Fortunately, CoCo offers an alternative way to fetch secrets which is more abstract and simplifies the life of the developer: **sealed secrets**.
+That's why usually we also connect the concept of secret retrieval together with attestation: a secret key/credential needed by the application to work is provided to the CoCo pod **only if** attestation passes, since it is provided directly via Trustee.
+In this way, if the attacker changes something then the secret will not be provided and therefore the application will be useless.
 
-In this example, we will replace the initcontainer with a sealed secret, so that the decryption key is automatically loaded at startup.
+Let's extend the fraud-detection example shown in the xref:simple_pod.adoc[default CoCo settings example] and extend it to prevent anyone from accessing the dataset key and connect attestation, all without modifying the application!
+
+CoCo offers an alternative way to load OCP Secrets, which requires the help of the Trustee operator: **sealed secrets**.
+
+In this example, we will replace the traditional secret with a sealed secret, so that the decryption key is still automatically mounted at startup, but not visible to anyone.
 
 image::sealed.png[link=self, window=blank]
 
-In the above image we can see a similar example as above, with the main difference being that there is no init container, and the key is instead mounted via a secret. While the traditional pod relies on the cluster secrets, which are available to anyone with admin access, CoCo uses sealed secrets, which gets automatically replaced with the actual secret by fetching the secret from Trustee at startup time. Such a process is automatically started by the Linux guest components inside the confidential container.
+In the above image we can compare the two approaches: while the traditional pod relies on the cluster secrets, which are available to anyone with admin access, CoCo uses sealed secrets, which gets automatically replaced with the actual secret by fetching the secret from Trustee at startup time. Such a process is automatically started by the Linux guest components inside the confidential container.
 
 [#sealed-secrets]
 == Sealed secrets
 
-A sealed secret is an Openshift Secret added into the untrusted cluster, where the CoCo application runs, that doesn't really contain any value but rather a "pointer" to the actual secret stored into Trustee, in the trusted cluster.
+A sealed secret is an Openshift Secret added into the untrusted cluster that doesn't really contain any value but rather a "pointer" to the actual secret stored into Trustee in the trusted cluster.
 
-Once the CoCo pod starts, this sealed is inspected by the internal CoCo components, and the corresponding attestation and secret retrieval is automatically initiated with Trustee. If attestation is successful, the content of this "pointer" secret will be replaced with the actual secret, and mounted just like any other secret into the container.
+Once the CoCo pod starts, this secret is inspected by the internal CoCo components, and the corresponding attestation and secret retrieval is automatically initiated with Trustee.
+If attestation is successful, it means our CoCo environment is pristine and has not been tampered with, so the content of this "pointer" secret will be replaced with the actual secret **inside the confidential container only**.
+
+image::sealed_flow.png[link=self, window=blank]
 
 The advantage of this approach is that:
 
-* the secret is loaded at startup time. No need of a sidecar or any special logic, the CoCo internal components take care of connecting with Trustee and fetching the actual value of the secret.
-* the secret is no different from a traditional openshift secret. While it requires an additional step to be created in the application namespace, this secret is no different from a traditional one, and can be accessed as volume by the pod. Trustee also supports loading secrets from Vault, using the External secrets operator, as explained in this https://developers.redhat.com/articles/2025/07/28/integrate-red-hat-build-trustee-external-secrets-operator[blogpost]
+* the secret is loaded at startup time and the podspec doesn't change. No need of any special logic, the CoCo internal components take care of connecting with Trustee and fetching the actual value of the secret.
+* the secret is no different from a traditional openshift secret. While it requires an additional step to be created in the application namespace, this secret is no different from a traditional one, and can be accessed as volume by the pod. Trustee also supports loading secrets from Vault using the External secrets operator, as explained in this https://developers.redhat.com/articles/2025/07/28/integrate-red-hat-build-trustee-external-secrets-operator[blogpost]
 
 Sealed secrets are ideal to load credentials and sensitive data as traditional Secrets into the workload, without the need to add any sophisticated logic.
 
 == The Confidential Workflow
 
-Also in this case, the application is told to fetch a key using the `DECRYPTION_KEY_PATH` env variable.
+Also in this case, the application is told to find the decryption key using the `DECRYPTION_KEY_PATH` env variable.
 
-. The fraud-detection container starts. Default initdata is also inserted in the CVM.
-. CoCo internal components read the initdata, notice there is an `image_security_policy_uri` field in it and begins attestation to get the verification policy and verify that the image is allowed to run.
+. The fraud-detection pod starts.
 . Before the container starts, all secrets are mounted.
-.. As we have a sealed secret, the CoCo internal components take care of performing attestation to fetch the actual secret value
-.. The current sealed secret content is just a "pointer" that stores the path of the actual secret inside Trustee
+.. As we have a sealed secret, the CoCo internal components take care of performing attestation to fetch the actual secret value.
+.. The current sealed secret content is just a "pointer" that stores the path of the actual secret inside Trustee.
 .. Once attestation is successful and the actual secret is received, it's mounted in the defined secret mount.
 . The container then starts. It detects `DECRYPTION_KEY_PATH` and expects to find the key in the sealed secret volume mount (under `/sealed/`).
-. Once the key is found, it proceeds downloading the encrypted dataset from Azure
-. The encrypted dataset is then decrypted using the downloaded key
+. Once the key is found, it proceeds downloading the encrypted dataset from Azure.
+. The encrypted dataset is then decrypted using the downloaded key.
 . The model then consumes the dataset and evaluates the transactions.
 
-== Add the application secrets into Trustee
+[#load-key-trustee]
+== Add the application secret into Trustee
 
-In case you didn't do it xref:curl_pod.adoc#load-key-trustee[before], download the decryption key and upload it into the Trustee.
+pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
+
+ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
+NOTE: Remember to use the `Opsec` (xref:index.adoc#panels[first tab]) user to perform these steps!
+endif::[]
+
+Let's add the decryption key into the Trustee. Here we are in the **trusted** cluster.
+
+[source,sh,role=execute]
+----
+### dataset decryption key - application requires it
+curl -L https://people.redhat.com/eesposit/fd-workshop-key.bin -o fd.bin
+FD_SECRET_NAME=fraud-dataset
+oc create secret generic $FD_SECRET_NAME \
+  --from-file dataset_key=fd.bin \
+  -n trustee-operator-system
+rm -rf fd.bin
+----
+
+And then instruct Trustee to load that secret into its deployment, by updating its KbsConfig CRD and restarting the deployment.
+This just tells Trustee to load that secret into its own deployment.
+
+[source,sh,role=execute]
+----
+echo "Default Kbsconfig - kbsSecretResources:"
+oc get kbsconfig trusteeconfig-kbs-config -n trustee-operator-system -o json \
+  | jq '.spec.kbsSecretResources'
+
+echo ""
+
+oc patch kbsconfig trusteeconfig-kbs-config \
+  -n trustee-operator-system \
+  --type=json \
+  -p="[
+    {\"op\": \"add\", \"path\": \"/spec/kbsSecretResources/-\", \"value\": \"$FD_SECRET_NAME\"},
+  ]"
+
+echo ""
+
+echo "Updated Kbsconfig - kbsSecretResources:"
+oc get kbsconfig trusteeconfig-kbs-config -n trustee-operator-system -o json \
+  | jq '.spec.kbsSecretResources'
+
+oc rollout restart deployment/trustee-deployment -n trustee-operator-system
+----
 
 [#sealed-signing-key]
 == Generate the sealed-secret signing key
@@ -51,7 +105,7 @@ In case you didn't do it xref:curl_pod.adoc#load-key-trustee[before], download t
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform this step!
+NOTE: Remember to use the `Opsec` (xref:index.adoc#panels[first tab]) user to perform these steps!
 endif::[]
 
 As we saw, a sealed secret stored in the untrusted cluster is just a "pointer" to the real secret in Trustee. Because this pointer lives in the untrusted cluster, an attacker with cluster access could replace it with a different pointer — for example, one that redirects the application to fetch a different Trustee secret, or a secret from a malicious KBS endpoint entirely.
@@ -73,7 +127,7 @@ podman run --root /var/lib/coco-podman --security-opt label=disable \
   -i quay.io/openshift_sandboxed_containers/coco-tools:0.5.2 \
   secret keygen \
   --kid $JWS_KID \
-  --output-dir /output"
+  --output-dir /output
 
 SIGNING_SECRET_NAME=sealed-signing-key
 SIGNING_SECRET_FILE=jwk_public
@@ -108,7 +162,7 @@ podman run \
   -i quay.io/openshift_sandboxed_containers/coco-tools:0.5.2 \
   secret keygen \
   --kid $JWS_KID \
-  --output-dir /output"
+  --output-dir /output
 
 SIGNING_SECRET_NAME=sealed-signing-key
 SIGNING_SECRET_FILE=jwk_public
@@ -130,13 +184,12 @@ cd -
 ----
 endif::[]
 
-
 == Create the sealed secret
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) user to perform these steps!
+NOTE: Remember to use the `Devel` (xref:index.adoc#panels[second tab]) user to perform these steps!
 endif::[]
 
 In order to create a sealed secret, we need to create this special secret into the untrusted cluster, in the namespace where the application will run.
@@ -144,6 +197,7 @@ In order to create a sealed secret, we need to create this special secret into t
 Since we want to add a secret referencing the `fraud-dataset/dataset_key` Trustee secret created before, we will need to create the pointer first and then the actual secret.
 
 Create the "pointer":
+
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
 [source,sh,role=execute]
 ----
@@ -184,6 +238,24 @@ echo $POINTER
 ----
 endif::[]
 
+[source,sh,role=execute]
+----
+echo ""
+
+# Print the content of the pointer
+echo "$POINTER" | cut -d. -f2,3 | tr '.' '\n' | while read -r part; do
+  part=$(printf '%s' "$part" | tr '_-' '/+')
+  case $((${#part} % 4)) in
+    2) part="${part}==" ;;
+    3) part="${part}=" ;;
+  esac
+  printf '%s' "$part" | base64 -d
+  echo
+done
+----
+
+Notice how all this pointer is holding are the relative addresses within Trustee (`kbs://`) to find where the sealed secret signature and the actual secret content are.
+
 We can add this "pointer" to the CoCo container in multiple ways, either as secret/configmap, or as env variable. Since the application runs in the `default` namespace of the **untrusted** cluster, let's add the secret there.
 
 NOTE: Because this is stored/loaded in the untrusted OCP cluster, one might think that any attacker with cluster access could modify it. And while this is true, recall that this is just a pointer to the secret, and does not define the policy to access it nor the Trustee address. Which means that in the worst case this secret will point to a non-existing Trustee resource, or a valid but inaccessible resource, if Trustee policies are strict enough.
@@ -198,12 +270,20 @@ That's it! Now the application can load it as a normal Secret volume:
 
 [source,sh,role=execute]
 ----
+# simulate Opsec -> developer handover of initdata
+CUSTOM_INITDATA_B64=$(cat ~/opsec/initdata.toml | gzip | base64 -w0)
+----
+
+[source,sh,role=execute]
+----
 cat > sealed-fd.yaml << EOF
 apiVersion: v1
 kind: Pod
 metadata:
   name: sealed-fraud-detection
   namespace: default
+  annotations:
+    io.katacontainers.config.hypervisor.cc_init_data: "$CUSTOM_INITDATA_B64"
 spec:
   runtimeClassName: kata-remote
   containers:
@@ -260,7 +340,7 @@ Let's run the pod.
 oc apply -f sealed-fd.yaml
 ----
 
-Wait that the pod is created.
+Wait for the pod to be created.
 
 [source,sh,role=execute]
 ----
@@ -273,14 +353,14 @@ Because this pod also uses the default initdata, it will only be possible to ins
 
 == Verify the pod performed attestation
 
-The only way to check that the pod is running as intended is to watch its logs. This time, the application should have found the key and downloaded the default Azure storage blob with the encrypted file.
+The only way to check that the pod is running as intended is to watch its logs, which are now enabled via initdata.
+
+The application should have found the key and downloaded the default Azure storage blob with the encrypted file.
 
 [source,sh,role=execute]
 ----
 oc logs pods/sealed-fraud-detection -n default | head -n 15
 ----
-
-Notice how the log is exactly the same as in the xref:curl_pod.adoc[key retrieval pod], but this time we didn't need the initcontainer:
 
 [source,texinfo,subs="attributes"]
 ----
@@ -301,20 +381,12 @@ Loaded 200000 transactions
 Inspecting credit card transactions:
 ----
 
-[#destroy]
-== Destroy the pod
-
-[source,sh,role=execute]
-----
-oc delete pods/sealed-fraud-detection -n default --wait=false
-----
-
 == Inspect Trustee
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform these steps!
+NOTE: Remember to use the `Opsec` (xref:index.adoc#panels[first tab]) user to perform these steps!
 endif::[]
 
 
@@ -330,16 +402,68 @@ oc logs -n trustee-operator-system "$POD_NAME"
 
 [source,texinfo,subs="attributes"]
 ----
-...
-[2025-11-28T18:52:33Z INFO attestation_service] AzTdxVtpm Verifier/endorsement check passed.
-...
-[2025-11-28T18:52:33Z INFO actix_web::middleware::logger] 10.129.2.40 "GET /kbs/v0/resource/default/trustee-image-policy/policy HTTP/1.1" 200 850 "-" "attestation-agent-kbs-client/0.1.0" 0.001260
-
-[2025-11-28T18:52:35Z INFO actix_web::middleware::logger] 10.129.2.40 "GET /kbs/v0/resource/default/conf-devhub-signature/pub-key HTTP/1.1" 200 629 "-" "attestation-agent-kbs-client/0.1.0" 0.001174
-
-[2025-11-28T18:52:52Z INFO actix_web::middleware::logger] 10.128.2.73 "GET /kbs/v0/resource/default/fraud-dataset/dataset_key HTTP/1.1" 200 430 "-" "attestation-agent-kbs-client/0.1.0" 0.001094
-
-...
+2026-12-02T14:32:52.698253Z  INFO attestation_service: Verifier/endorsement check passed. tee=AzSnpVtpm tee_class="cpu"
+2026-12-02T14:32:52.730800Z  INFO actix_web::middleware::logger: 10.128.0.50 "POST /kbs/v0/attest HTTP/1.1" 200 5402 "-" "attestation-agent-kbs-client/0.1.0" 0.034871
+2026-12-02T14:32:52.777102Z  INFO actix_web::middleware::logger: 10.128.0.50 "GET /kbs/v0/resource/default/trustee-image-policy/policy HTTP/1.1" 200 1198 "-" "attestation-agent-kbs-client/0.1.0" 0.001761
+2026-12-02T14:32:53.424023Z  INFO actix_web::middleware::logger: 10.128.0.50 "GET /kbs/v0/resource/default/conf-devhub-signature/pub-key HTTP/1.1" 200 629 "-" "attestation-agent-kbs-client/0.1.0" 0.001513
+2026-12-02T14:33:09.973797Z  INFO actix_web::middleware::logger: 10.128.0.50 "GET /kbs/v0/resource/default/sealed-signing-key/jwk_public HTTP/1.1" 200 665 "-" "attestation-agent-kbs-client/0.1.0" 0.001423
+2026-12-02T14:33:10.017323Z  INFO actix_web::middleware::logger: 10.128.0.50 "GET /kbs/v0/resource/default/fraud-dataset/dataset_key HTTP/1.1" 200 434 "-" "attestation-agent-kbs-client/0.1.0" 0.001384
 ----
 
+=== Attack: pull the memory-loaded secret
 
+pass:[<span style="color: red;"><b>PERSONA:</b></span>] Admin
+
+ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
+NOTE: Remember to use the `Admin` (xref:index.adoc#panels[third tab]) user to perform these steps!
+endif::[]
+
+Let's try again to fetch the secret: we will simulate the admin user logging inside the worker node and dumping the Secret volume attached to the running `sealed-fraud-detection` pod.
+
+First, let's get the pod id of our victim:
+
+[source,sh,role=execute]
+----
+VICTIM_UID=$(oc get pod sealed-fraud-detection -n default -o jsonpath='{.metadata.uid}{"\n"}')
+echo $VICTIM_UID
+----
+
+The output will be something like this:
+
+[source,texinfo,subs="attributes"]
+----
+f886175a-7b5d-4d94-9f98-67b27608009a
+----
+
+Now, knowing this, let's log into the worker node and dump the secret by inspecting `\var\lib\kubelet`:
+
+[source,sh,role=execute]
+----
+WORKER_NAME=$(oc get nodes -o name | head -n 1)
+oc debug -t $WORKER_NAME -n malicious -- \
+  chroot /host \
+  sh -c "echo '' &&\
+  findmnt /var/lib/kubelet/pods/$VICTIM_UID/volumes/kubernetes.io~secret/decryption-key && \
+  echo '' && \
+  cat /var/lib/kubelet/pods/$VICTIM_UID/volumes/kubernetes.io~secret/decryption-key/dataset_key \
+  " 2>/dev/null
+----
+
+This is the expected output. Notice how also this time the OCP secret is loaded in memory (`tmpfs`), but if we inspect it we only see the "pointer" of the sealed secret, not its actual content, as the replacement is done inside the CoCo pod!
+
+[source,texinfo,subs="attributes"]
+----
+TARGET                                                     SOURCE FSTYPE OPTIONS
+/var/lib/kubelet/pods/f886175a-7b5d-4d94-9f98-67b27608009a/volumes/kubernetes.io~secret/decryption-key
+                                                           tmpfs  tmpfs  rw,rela
+
+sealed.eyJiNjQiOnRydWUsImFsZyI6IkVTMjU2Iiwia2lkIjoia2JzOi8vL2RlZmF1bHQvc2VhbGVkLXNpZ25pbmcta2V5L2p3a19wdWJsaWMifQ.eyJ2ZXJzaW9uIjoiMC4xLjAiLCJ0eXBlIjoidmF1bHQiLCJuYW1lIjoia2JzOi8vL2RlZmF1bHQvZnJhdWQtZGF0YXNldC9kYXRhc2V0X2tleSIsInByb3ZpZGVyIjoia2JzIiwicHJvdmlkZXJfc2V0dGluZ3MiOnt9LCJhbm5vdGF0aW9ucyI6e319.ChuxTJoFftMY4TdPEkc82dMtEfpHbJIe8GAttGVMNjph_eR481mKKxdnkehT0VVcc90CrXofPBuI-zNeSPOZHA
+----
+
+[#destroy]
+== Destroy the pod
+
+[source,sh,role=execute]
+----
+oc delete pods/sealed-fraud-detection -n default --wait=false
+----

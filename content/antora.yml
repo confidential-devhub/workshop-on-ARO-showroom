@@ -14,6 +14,10 @@ asciidoc:
     page-pagination: true
     aro_console: https://placehoder_openshift_web_console
     azure_resource_group: insert_your_rg_here
+    # Upstream/default guide: operators are not pre-installed, so the manual
+    # install/configure pages are shown. Deployments that pre-install the
+    # operators override this to "true".
+    pre_install_operators: "false"
     aro_kube_username: kubeadmin
     aro_kube_password: insert_your_pw_here
     guid: insert-your-guid-here

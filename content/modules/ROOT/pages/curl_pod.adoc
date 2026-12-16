@@ -3,7 +3,7 @@
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer & Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) user to perform developer steps, and the `opsec` user to perform the operational security expert steps!
+NOTE: Remember to use the `Devel` (xref:index.adoc#panels[second tab]) user to perform developer steps, and the `Opsec` (xref:index.adoc#panels[first tab]) user to perform the operational security expert steps!
 endif::[]
 
 In this example, we will improve the xref:simple_pod.adoc[sample-fraud-detection] pod to also perform attestation.
@@ -27,65 +27,33 @@ In this case, the application is told to fetch a key using the `DECRYPTION_KEY_P
 . The encrypted dataset is then decrypted using the downloaded key
 . The model then consumes the dataset and evaluates the transactions.
 
-[#load-key-trustee]
 == Add the application secret into Trustee
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform these steps!
+NOTE: Remember to use the `Opsec` (xref:index.adoc#panels[first tab]) user to perform these steps!
 endif::[]
 
-Let's add the decryption key into the Trustee. Here we are in the **trusted** cluster. As the encrypted dataset was already pre-uploaded and shared with you, we need to download the original key.
-
-[source,sh,role=execute]
-----
-### dataset decryption key - application requires it
-curl -L https://people.redhat.com/eesposit/fd-workshop-key.bin -o fd.bin
-FD_SECRET_NAME=fraud-dataset
-oc create secret generic $FD_SECRET_NAME \
-  --from-file dataset_key=fd.bin \
-  -n trustee-operator-system
-rm -rf fd.bin
-----
-
-And then instruct Trustee to load that secret into its deployment, by updating the xref:configure-trustee.adoc#trustee-kbsconfig[KbsConfig] and xref:configure-trustee.adoc#trustee-restart[restarting the Trustee deployment].
-
-[source,sh,role=execute]
-----
-echo "Default Kbsconfig - kbsSecretResources:"
-oc get kbsconfig trusteeconfig-kbs-config -n trustee-operator-system -o json \
-  | jq '.spec.kbsSecretResources'
-
-echo ""
-
-oc patch kbsconfig trusteeconfig-kbs-config \
-  -n trustee-operator-system \
-  --type=json \
-  -p="[
-    {\"op\": \"add\", \"path\": \"/spec/kbsSecretResources/-\", \"value\": \"$FD_SECRET_NAME\"},
-  ]"
-
-echo ""
-
-echo "Updated Kbsconfig - kbsSecretResources:"
-oc get kbsconfig trusteeconfig-kbs-config -n trustee-operator-system -o json \
-  | jq '.spec.kbsSecretResources'
-
-oc rollout restart deployment/trustee-deployment -n trustee-operator-system
-----
+The decryption key must already be loaded into Trustee. If you did not do it in the xref:sealed_pod.adoc#load-key-trustee[sealed secrets] example, follow those steps first.
 
 == Run the application
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) user to perform these steps!
+NOTE: Remember to use the `Devel` (xref:index.adoc#panels[second tab]) user to perform these steps!
 endif::[]
 
 Let's now run the `decryption-fraud-detection` application in the untrusted cluster.
 
 Create and apply the yaml file.
+
+[source,sh,role=execute]
+----
+# simulate Opsec -> developer handover of initdata
+CUSTOM_INITDATA_B64=$(cat ~/opsec/initdata.toml | gzip | base64 -w0)
+----
 
 [source,sh,role=execute]
 ----
@@ -95,6 +63,8 @@ kind: Pod
 metadata:
   name: decryption-fraud-detection
   namespace: default
+  annotations:
+    io.katacontainers.config.hypervisor.cc_init_data: "$CUSTOM_INITDATA_B64"
 spec:
   runtimeClassName: kata-remote
   initContainers:
@@ -145,7 +115,7 @@ echo ""
 
 Notice how we added a new `fetch-secret` initContainer, that ensures that the decryption key is fetched from the Trustee pod. The goal of this init container is to take care of performing the attestation, so that **the main application logic does not need to be modified**.
 
-IMPORTANT: Notice how the `curl` call in the init container is connecting with `http://127.0.0.1`. This is done on purpose, because the CoCo technology is designed to avoid hardcoding any special logic into the container. This means that a Confidential Container doesn't have to know where the Trustee lives, what is its ip, or even care about the attestation report. This is provided in the `INITDATA`, which in this case is the default given in the xref:configure-osc.adoc#pp-cm[peer-pods configmap]. Such url is then forwarded to the local `Trustee agent` running in side the CoCo Confidential VM automatically, so all the CoCo pod application has to do is communicate **locally** (therefore `http` is enough) with the local `Trustee agent` and ask for the path representing the secret it would like to get, in this case `fraud-dataset/dataset_key`. The `Trustee agent` will then take care of collecting hardware & software attestation proofs, create an attestation report, establish an `https` connection with the remote attester `Trustee operator`, and then perform the attestation process.
+IMPORTANT: Notice how the `curl` call in the init container is connecting with `http://127.0.0.1`. This is done on purpose, because the CoCo technology is designed to avoid hardcoding any special logic into the container. This means that a Confidential Container doesn't have to know where the Trustee lives, what is its ip, or even care about the attestation report. This is provided in the xref:custom_initdata_simple.adoc#trustee-ip[initdata], which in this case is injected via the pod annotation. Such url is then forwarded to the local `Trustee agent` running inside the CoCo Confidential VM automatically, so all the CoCo pod application has to do is communicate **locally** (therefore `http` is enough) with the local `Trustee agent` and ask for the path representing the secret it would like to get, in this case `fraud-dataset/dataset_key`. The `Trustee agent` will then take care of collecting hardware & software attestation proofs, create an attestation report, establish an `https` connection with the remote attester `Trustee operator`, and then perform the attestation process.
 
 Let's run the pod.
 
@@ -228,7 +198,7 @@ oc delete pods/decryption-fraud-detection -n default --wait=false
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Operational security expert
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `opsec` (xref:index.adoc#panels[Opsec tab]) user to perform these steps!
+NOTE: Remember to use the `Opsec` (xref:index.adoc#panels[first tab]) user to perform these steps!
 endif::[]
 
 It is also possible to inspect Trustee logs to understand how the process worked when the init container run.
@@ -257,7 +227,7 @@ Expected output (filtering the important logs only):
 ...
 ----
 
-In this formatted log, we can see how the `AzSnpVtpm` Verifier check passed, how the `trustee-image-policy/policy` policy for the image signature was requested and how subsequently the `conf-devhub-signature/pub-key` public key was fetched to ensure the signature is correct. Lastly, `default/fraud-dataset/dataset_key` was requested by our custom intcontainer.
+In this formatted log, we can see how the `AzSnpVtpm` Verifier check passed, how the `trustee-image-policy/policy` policy for the image signature was requested and how subsequently the `conf-devhub-signature/pub-key` public key was fetched to ensure the signature is correct. Lastly, `default/fraud-dataset/dataset_key` was requested by our custom init container.
 
 == Considerations
 

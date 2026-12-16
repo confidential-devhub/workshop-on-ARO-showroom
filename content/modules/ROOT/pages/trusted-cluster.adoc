@@ -1,6 +1,15 @@
-= Trusted cluster setup
+= Trusted cluster
 
-This chapter focuses on setting up and configuring the trusted cluster. In this setup, we will first act as the **operational security** persona that installs and configure Trustee, and then as the **application developer** that stores its own secrets in Trustee. For each configuration, we will explain the purpose and rationale behind it.
+ifeval::["{pre_install_operators}" == "true"]
+This chapter focuses on showing how the trusted cluster is configured. In this setup, we will act as the **operational security** persona that installed and configured Trustee.
+endif::[]
+ifeval::["{pre_install_operators}" != "true"]
+This chapter focuses on setting up and configuring the trusted cluster. In this setup, we will first act as the **operational security** persona that installs and configures Trustee, and then as the **application developer** that stores its own secrets in Trustee. For each configuration, we will explain the purpose and rationale behind it.
+endif::[]
+
+ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
+NOTE: Remember to use the `Opsec` (xref:index.adoc#panels[first tab]) user to perform these steps!
+endif::[]
 
 == Set the working directory
 
@@ -40,4 +49,32 @@ echo azure_tenant_id $AZ_TID
 
 az login --service-principal -u $AZ_CID -p $AZ_CS --tenant $AZ_TID
 ----
+endif::[]
+
+ifeval::["{pre_install_operators}" == "true"]
+== Operators installed
+
+Because everything is already pre-configured, all we can check now in the trusted cluster are the installed operators:
+
+image::trusted.png[link=self, window=blank]
+
+[source,sh,role=execute]
+----
+oc get csv -n trustee-operator-system
+----
+
+[source,texinfo,subs="attributes"]
+----
+NAME                            DISPLAY                                       VERSION   RELEASE   REPLACES                        PHASE
+cert-manager-operator.v1.21.0   cert-manager Operator for Red Hat OpenShift   1.21.0              cert-manager-operator.v1.20.1   Succeeded
+trustee-operator.v1.3.0         Red Hat build of Trustee                      1.3.0               trustee-operator.v1.2.1         Succeeded
+----
+
+As you can see, the main one is the Red Hat build of Trustee, which will be used as remote attester.
+endif::[]
+
+ifeval::["{pre_install_operators}" != "true"]
+== Next steps
+
+The Trustee operator is not installed yet. In the following pages we will xref:install-trustee.adoc[install] and xref:configure-trustee.adoc[configure] it.
 endif::[]

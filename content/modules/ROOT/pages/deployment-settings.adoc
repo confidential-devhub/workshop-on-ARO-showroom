@@ -3,10 +3,9 @@
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `devel` (xref:index.adoc#panels[Devel tab]) user to perform this step!
+NOTE: Remember to use the `Devel` (xref:index.adoc#panels[second tab]) user to perform this step!
 endif::[]
 
-Now that the everything is ready, we can finally run a CoCo workload.
 Let's first see what we can and must add into an **existing** pod yaml to make it run in a confidential environment.
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
@@ -57,9 +56,12 @@ metadata:
 # ...
 ----
 +
-Note that the `machine_type` must be one of the one specified in `AZURE_INSTANCE_SIZES` in the OSC xref:configure-osc.adoc#pp-cm[ConfigMap]. If the defined instance size is allowed by `AZURE_INSTANCE_SIZES`, it will override `AZURE_INSTANCE_SIZE` defined in the peer-pods ConfigMap. Otherwise, it will default to `AZURE_INSTANCE_SIZE`.
+Note that the `machine_type` must be one of the one specified in `AZURE_INSTANCE_SIZES` in the OSC `peer-pods-cm` ConfigMap. If the defined instance size is allowed by `AZURE_INSTANCE_SIZES`, it will override `AZURE_INSTANCE_SIZE` defined in the peer-pods ConfigMap. Otherwise, it will default to `AZURE_INSTANCE_SIZE`.
+ifeval::["{pre_install_operators}" != "true"]
+Refer to xref:configure-osc.adoc#pp-cm[the OSC setup] for how this ConfigMap is created.
+endif::[]
 
 [#initdata-ann]
-* Change the initdata policy to be used for the given pod manifest. As explained in the xref:configure-trustee.adoc#trustee-initdata[initdata] section, it is also possible to change the initdata policy by adding the base64 encoded policy as `io.katacontainers.config.hypervisor.cc_init_data` under `metadata:annotations` in the podspec.
+* Change the initdata policy to be used for the given pod manifest. As explained in the xref:custom_initdata_simple.adoc#trustee-initdata[initdata] section, it is also possible to change the initdata policy by adding the base64 encoded policy as `io.katacontainers.config.hypervisor.cc_init_data` under `metadata:annotations` in the podspec.
 +
-IMPORTANT: you will need to also update the  xref:configure-trustee.adoc#pcr8[PCR8] value in the xref:configure-trustee.adoc#trustee-refval[Trustee reference values].
+IMPORTANT: you will need to also update the xref:custom_initdata_simple.adoc#pcr8[PCR8] value in the Trustee reference values.

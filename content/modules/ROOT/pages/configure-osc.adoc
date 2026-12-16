@@ -3,7 +3,7 @@
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Untrusted cluster admin
 
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
-NOTE: Remember to use the `admin` (xref:index.adoc#panels[Admin tab]) user to perform this step!
+NOTE: Remember to use the `Admin` (xref:index.adoc#panels[third tab]) user to perform this step!
 endif::[]
 
 [NOTE]
@@ -110,14 +110,7 @@ AZURE_NAT_ID=$(az network vnet subnet show --ids "${AZURE_SUBNET_ID}" \
 echo "AZURE_NAT_ID: \"$AZURE_NAT_ID\""
 ----
 
-. Create and apply the `peer-pods-configmap.yaml` ConfigMap. Note that at this point you must have already xref:configure-trustee.adoc#trustee-initdata[configured initdata].
-+
-[source,sh,role=execute]
-----
-# Simulate Opsec providing initdata to untrusted admin
-# remember: this is measured, so if the admin changes it, attestation will fail!
-export INITDATA=$(cat $BASE_DIR/trustee/initdata.toml | gzip | base64 -w0)
-----
+. Create and apply the `peer-pods-configmap.yaml` ConfigMap. No global initdata is set here: initdata is measured as part of the Trustee reference values and is created later in xref:custom_initdata_simple.adoc#trustee-ip[Initdata and attestation].
 +
 ifeval::["{azure_resource_group}" == "insert_your_rg_here"]
 . Before creating the ConfigMap, verify which confidential VM sizes are available in your region. Not all regions support the same instance types (e.g. `Standard_DC2as_v5` may not be available). Update `AZURE_INSTANCE_SIZE` and `AZURE_INSTANCE_SIZES` below accordingly.
@@ -146,7 +139,6 @@ data:
   AZURE_SUBNET_ID: "${AZURE_SUBNET_ID}"
   AZURE_NSG_ID: "${AZURE_NSG_ID}"
   PROXY_TIMEOUT: "5m"
-  INITDATA: "${INITDATA}"
   PEERPODS_LIMIT_PER_NODE: "10"
   TAGS: "key1=value1,key2=value2"
   ROOT_VOLUME_SIZE: "20"

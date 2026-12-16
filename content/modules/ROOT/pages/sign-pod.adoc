@@ -1,6 +1,6 @@
 = Sign an existing pod
 
-xref:configure-trustee.adoc#trustee-cisvp[Back to signature verification policy]
+xref:signed_image.adoc#trustee-cisvp[Back to signature verification policy]
 
 1. Log into podman. This is necessary as `cosign` will push signatures into your repo.
 
@@ -64,4 +64,4 @@ podman push $DEST_IMAGE
 ./cosign verify --key cosign.pub $DEST_IMAGE
 ----
 
-xref:configure-trustee.adoc#trustee-cisvp[Back to signature verification policy]
+xref:signed_image.adoc#trustee-cisvp[Back to signature verification policy]
