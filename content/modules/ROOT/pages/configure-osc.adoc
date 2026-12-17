@@ -17,7 +17,12 @@ curl -L https://raw.githubusercontent.com/confidential-devhub/workshop-on-ARO-sh
 chmod +x configure-osc.sh
 export OSC_ENV="rhdp"
 
-./configure-osc.sh
+# survive connection drops
+nohup ./configure-osc.sh > configure-osc.log 2>&1 < /dev/null &
+
+# if connection drops, resume this command to follow the progress
+tail -f configure-osc.log
+
 ----
 
 Note that the CoCo CVM root disk size is set to `20`. Refer xref:configure-osc.adoc#pp-cm[here (`ROOT_VOLUME_SIZE`)] to change it. Minimum has to be `6`. Remember that after the change you need to xref:configure-osc.adoc#pp-restart[restart the OSC daemonset].
