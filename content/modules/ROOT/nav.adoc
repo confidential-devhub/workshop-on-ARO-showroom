@@ -36,9 +36,10 @@ endif::[]
 
 * Additional examples
 ** xref:curl_pod.adoc[Attestation: initContainer]
-** xref:cococtl.adoc[Deploy with cococtl]
+//** xref:cococtl.adoc[Deploy with cococtl]
 ** xref:restrict-trustee.adoc[Restrict resource access in Trustee]
 ** xref:troubleshooting.adoc[Troubleshooting]
+//** Console plugins
 
 * xref:conclusion.adoc[Conclusion and what's next]
 
