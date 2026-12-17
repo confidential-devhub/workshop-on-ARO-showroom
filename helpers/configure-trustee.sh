@@ -330,7 +330,7 @@ else
   mkdir -p $PODDIR
 fi
 
-COCO_TOOLS_IMAGE=quay.io/openshift_sandboxed_containers/coco-tools:0.5.2-rc1
+COCO_TOOLS_IMAGE=quay.io/openshift_sandboxed_containers/coco-tools:0.5.2
 MAX_RETRIES=5
 for attempt in $(seq 1 $MAX_RETRIES); do
   echo "Pulling $COCO_TOOLS_IMAGE (attempt $attempt/$MAX_RETRIES)..."
@@ -358,8 +358,7 @@ podman run \
     --tee snp \
     --authfile /pull-secret.json \
     --initdata /initdata.toml \
-    --rekor-url rekor-server-sigstore-rekor-prod.apps.rosa.appsrep11ue1.tgem.p3.openshiftapps.com \
-    --rekor-pub-key-url https://rekor-server-sigstore-rekor-prod.apps.rosa.appsrep11ue1.tgem.p3.openshiftapps.com/api/v1/log/publicKey
+    --skip-tlog
 
 cat $PODDIR/rvps-reference-values.yaml
 oc apply -f $PODDIR/rvps-reference-values.yaml

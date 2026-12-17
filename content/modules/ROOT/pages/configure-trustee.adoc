@@ -546,14 +546,13 @@ podman run \
   -v ./cluster-pull-secret.json:/pull-secret.json:Z \
   -v $BASE_DIR/trustee/initdata.toml:/initdata.toml:Z \
   -e REGISTRY_AUTH_FILE=/pull-secret.json \
-  quay.io/openshift_sandboxed_containers/coco-tools:0.5.2-rc1 \
+  quay.io/openshift_sandboxed_containers/coco-tools:0.5.2 \
     veritas \
     --platform azure \
     --tee snp \
     --authfile /pull-secret.json \
     --initdata /initdata.toml \
-    --rekor-url rekor-server-sigstore-rekor-prod.apps.rosa.appsrep11ue1.tgem.p3.openshiftapps.com \
-    --rekor-pub-key-url https://rekor-server-sigstore-rekor-prod.apps.rosa.appsrep11ue1.tgem.p3.openshiftapps.com/api/v1/log/publicKey
+    --skip-tlog
 ----
 endif::[]
 
@@ -582,14 +581,13 @@ podman run \
   -v ./cluster-pull-secret.json:/pull-secret.json:Z \
   -v $INITDATAFILE:/initdata.toml:Z \
   -e REGISTRY_AUTH_FILE=/pull-secret.json \
-  quay.io/openshift_sandboxed_containers/coco-tools:0.5.2-rc1 \
+  quay.io/openshift_sandboxed_containers/coco-tools:0.5.2 \
     veritas \
     --platform azure \
     --tee snp \
     --authfile /pull-secret.json \
     --initdata /initdata.toml \
-    --rekor-url rekor-server-sigstore-rekor-prod.apps.rosa.appsrep11ue1.tgem.p3.openshiftapps.com \
-    --rekor-pub-key-url https://rekor-server-sigstore-rekor-prod.apps.rosa.appsrep11ue1.tgem.p3.openshiftapps.com/api/v1/log/publicKey
+    --skip-tlog
 ----
 endif::[]
 
