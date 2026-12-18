@@ -238,10 +238,10 @@ echo $POINTER
 ----
 endif::[]
 
+Let's see what's inside:
+
 [source,sh,role=execute]
 ----
-echo ""
-
 # Print the content of the pointer
 echo "$POINTER" | cut -d. -f2,3 | tr '.' '\n' | while read -r part; do
   part=$(printf '%s' "$part" | tr '_-' '/+')
