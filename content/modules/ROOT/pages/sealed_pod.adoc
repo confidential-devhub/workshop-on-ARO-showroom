@@ -207,7 +207,7 @@ SIGNING_SECRET_NAME=sealed-signing-key
 SIGNING_SECRET_FILE=jwk_public
 
 POINTER=$(podman run --root /var/lib/coco-podman --security-opt label=disable \
-  -v $BASE_DIR/sealed-secrets/sealed-signing-private.json:/signing-key.json:Z \
+  -v $HOME/sealed-secrets/sealed-signing-private.json:/signing-key.json:Z \
   -i quay.io/openshift_sandboxed_containers/coco-tools:0.5.2 \
   secret seal \
   --signing-kid kbs:///default/$SIGNING_SECRET_NAME/$SIGNING_SECRET_FILE \
