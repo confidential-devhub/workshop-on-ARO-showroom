@@ -97,8 +97,7 @@ Let's create initdata for `pod1`.
 
 [source,sh,role=execute]
 ----
-mkdir -p ~/opsec
-cd ~/opsec
+cd $BASEDIR
 
 cat > initdata-pod1.toml <<EOF
 algorithm = "sha256"

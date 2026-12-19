@@ -117,13 +117,12 @@ We need a P-256 EC signing keypair (ES256 algorithm, JWK format): the private ke
 ifeval::["{azure_resource_group}" != "insert_your_rg_here"]
 [source,sh,role=execute]
 ----
-mkdir -p $BASE_DIR/sealed-secrets
-cd $BASE_DIR/sealed-secrets
+mkdir -p $HOME/sealed-secrets
 
 JWS_KID=sealed-signing
 
 podman run --root /var/lib/coco-podman --security-opt label=disable \
-  -v $BASE_DIR/sealed-secrets:/output:Z \
+  -v $HOME/sealed-secrets:/output:Z \
   -i quay.io/openshift_sandboxed_containers/coco-tools:0.5.2 \
   secret keygen \
   --kid $JWS_KID \

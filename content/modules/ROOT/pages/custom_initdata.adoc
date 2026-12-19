@@ -90,8 +90,7 @@ Let's now translate it into base64 and calculate the PCR8 for the reference valu
 
 [source,sh,role=execute]
 ----
-mkdir -p ~/opsec
-cd ~/opsec
+cd $BASEDIR
 
 echo "$CUSTOM_INITDATA" > custom-initdata.toml
 

@@ -73,8 +73,7 @@ Of course the user can also bring his own existing keys, especially the `https` 
 Preparation:
 [source,sh,role=execute]
 ----
-mkdir -p $BASE_DIR/trustee
-cd $BASE_DIR/trustee
+cd $BASE_DIR
 
 DOMAIN=$(oc get ingress.config/cluster -o jsonpath='{.spec.domain}')
 NS=trustee-operator-system

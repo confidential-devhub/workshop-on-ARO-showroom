@@ -38,8 +38,7 @@ echo ""
 
 echo "################# Configuring Trustee ###############################"
 
-mkdir -p trustee
-cd trustee
+cd $BASEDIR
 
 # oc completion bash > oc_bash_completion
 # sudo cp oc_bash_completion /etc/bash_completion.d/

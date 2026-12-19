@@ -121,8 +121,7 @@ echo ""
 
 echo "################################################"
 
-mkdir -p ~/osc
-cd ~/osc
+cd $BASEDIR
 
 cat > cc-fg.yaml <<EOF
 apiVersion: v1

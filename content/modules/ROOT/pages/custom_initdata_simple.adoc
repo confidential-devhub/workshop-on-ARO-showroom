@@ -107,8 +107,7 @@ endif::[]
 
 [source,sh,role=execute]
 ----
-mkdir -p ~/opsec
-cd ~/opsec
+cd $BASEDIR
 
 TRUSTEE_HOST="https://$(oc get route -n trustee-operator-system kbs-route \
   -o jsonpath={.spec.host})"
