@@ -235,7 +235,7 @@ endif::[]
 ----
 # Select the node where the pod is actually running.
 NODE=$(oc get pod sample-fraud-detection -n default -o jsonpath='{.spec.nodeName}')
-oc debug -t node/$NODE -n malicious -- \
+oc debug node/$NODE -n malicious -- \
   chroot /host \
   sh -c "echo '' &&\
   findmnt /var/lib/kubelet/pods/$VICTIM_UID/volumes/kubernetes.io~secret/decryption-key && \
