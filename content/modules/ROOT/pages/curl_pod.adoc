@@ -37,6 +37,40 @@ endif::[]
 
 The decryption key must already be loaded into Trustee. If you did not do it in the xref:sealed_pod.adoc#load-key-trustee[sealed secrets] example, follow those steps first.
 
+Test:
+
+[source,sh,role=execute]
+----
+oc get secrets/fraud-dataset -n trustee-operator-system
+
+echo ""
+
+echo "Kbsconfig - kbsSecretResources:"
+oc get kbsconfig trusteeconfig-kbs-config -n trustee-operator-system -o json \
+  | jq '.spec.kbsSecretResources'
+----
+
+Expected output:
+[source,texinfo,subs="attributes"]
+----
+[lab-user@bastion-b6llk opsec]$ oc get secrets/fraud-dataset -n trustee-operator-system
+
+echo ""
+
+echo "Kbsconfig - kbsSecretResources:"
+oc get kbsconfig trusteeconfig-kbs-config -n trustee-operator-system -o json \
+  | jq '.spec.kbsSecretResources'
+NAME            TYPE     DATA   AGE
+fraud-dataset   Opaque   1      65m
+
+Kbsconfig - kbsSecretResources:
+[
+  ...
+  "fraud-dataset",
+  ...
+]
+----
+
 == Run the application
 
 pass:[<span style="color: red;"><b>PERSONA:</b></span>] Application developer
