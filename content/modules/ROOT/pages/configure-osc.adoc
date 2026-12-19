@@ -37,8 +37,6 @@ Create and apply `cc-fg.yaml` ConfigMap
 
 [source,sh,role=execute]
 ----
-cd $BASE_DIR
-
 cat > cc-fg.yaml <<EOF
 apiVersion: v1
 kind: ConfigMap

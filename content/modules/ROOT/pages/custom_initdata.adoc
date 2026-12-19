@@ -90,8 +90,6 @@ Let's now translate it into base64 and calculate the PCR8 for the reference valu
 
 [source,sh,role=execute]
 ----
-cd $BASEDIR
-
 echo "$CUSTOM_INITDATA" > custom-initdata.toml
 
 CUSTOM_INITDATA_B64=$(cat custom-initdata.toml | gzip | base64 -w0)

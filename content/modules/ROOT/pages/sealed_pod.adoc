@@ -132,7 +132,7 @@ SIGNING_SECRET_NAME=sealed-signing-key
 SIGNING_SECRET_FILE=jwk_public
 
 oc create secret generic $SIGNING_SECRET_NAME \
-    --from-file=$SIGNING_SECRET_FILE=./sealed-signing-public.json \
+    --from-file=$SIGNING_SECRET_FILE=$HOME/sealed-secrets/sealed-signing-public.json \
     -n trustee-operator-system
 
 oc patch kbsconfig trusteeconfig-kbs-config \
@@ -143,8 +143,6 @@ oc patch kbsconfig trusteeconfig-kbs-config \
   ]"
 
 oc rollout restart deployment/trustee-deployment -n trustee-operator-system
-
-cd -
 ----
 endif::[]
 

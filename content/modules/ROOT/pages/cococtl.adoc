@@ -20,15 +20,14 @@ First, let's install `cococtl`: this has to be installed in both opsec and devel
 
 [source,sh,role=execute]
 ----
-mkdir -p $BASE_DIR/cococtl
-cd $BASE_DIR/cococtl
+mkdir -p $HOME/cococtl
 
 OS=$(uname -s | tr '[:upper:]' '[:lower:]')
 ARCH=$(uname -m)
 if [ "$ARCH" = "x86_64" ]; then ARCH="amd64"; fi
-curl -LO "https://github.com/confidential-devhub/cococtl/releases/latest/download/cococtl-${OS}-${ARCH}"
-chmod +x cococtl-linux-amd64
-sudo cp cococtl-linux-amd64 /usr/local/bin/cococtl
+curl -L "https://github.com/confidential-devhub/cococtl/releases/latest/download/cococtl-${OS}-${ARCH}" -o $HOME/cococtl/cococtl
+chmod +x $HOME/cococtl/cococtl
+sudo cp $HOME/cococtl/cococtl /usr/local/bin/cococtl
 cococtl --version
 ----
 
@@ -58,8 +57,6 @@ Now initialize `cococtl`:
 
 [source,sh,role=execute]
 ----
-cd $BASE_DIR/cococtl
-
 cococtl init \
   --enable-sidecar \
   --runtime-class kata-remote \
@@ -115,7 +112,7 @@ Let's create a simple HTTP server pod that reads a secret from a Kubernetes Secr
 
 [source,sh,role=execute]
 ----
-cd $BASE_DIR/cococtl
+cd $HOME/cococtl
 
 cat > app.yaml << 'EOF'
 apiVersion: v1
@@ -305,7 +302,7 @@ Let's see what `cococtl` added:
 
 [source,texinfo,subs="attributes"]
 ----
-[azure@bastion-gbnlf ~]$ ls
+[azure@bastion-gbnlf cococtl]$ ls
 app.yaml
 my-app-secret.yaml
 app-coco.yaml
@@ -485,9 +482,10 @@ NOTE: Notice we are using `https://` instead of `http://`. The passthrough Route
 [#destroy]
 == Clean up
 
-Delete the coco pod:
+Delete the coco pod and return to the basedir:
 
 [source,sh,role=execute]
 ----
 oc delete -f app-coco.yaml -f app-sidecar-service.yaml -f app-sealed-secrets.yaml --wait=false
+cd $BASEDIR
 ----
